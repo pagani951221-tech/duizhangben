@@ -5,292 +5,520 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>對帳本：平台撥款，每一筆都對過了嗎？</title>
 <meta name="description" content="免費的對帳工具。把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張被少撥。資料只存在你的電腦。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pagani951221-tech.github.io/duizhangben/">
 <meta property="og:title" content="對帳本：平台撥款，每一筆都對過了嗎？">
 <meta property="og:description" content="免費的對帳工具。把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張被少撥。">
 <meta property="og:image" content="https://pagani951221-tech.github.io/duizhangben/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='21' r='3' fill='%23ff8a80'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dc1928'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='serif'%3E%E5%B8%B3%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=boska@400,401,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
-  /* 和對帳本的「清爽」風格同一套顏色；唯一搶眼的元素是那顆朱紅印章 */
-  :root{color-scheme:light;
-    --paper:#f6f7f9;--sheet:#fff;--soft:#eef1f5;--ink:#16181d;--mute:#56606e;--rule:#dfe3ea;
-    --blue:#2f5bea;--on-blue:#fff;--green:#0a7243;--red:#b92d21;--amber:#855300;
-    --sans:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;--serif:"Noto Serif TC","PMingLiU",serif}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.75 var(--sans)}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-  h1{font:900 clamp(34px,6.2vw,54px)/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 20px}
-  h2{font:900 clamp(25px,3.6vw,36px)/1.3 var(--sans);margin:0 0 22px}
-  h3{font:700 19px/1.5 var(--sans);margin:0 0 4px}
-  p{margin:0 0 14px}
-  a{color:var(--blue)}
-  :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-  .mute{color:var(--mute)}
-  .fine{font-size:14px;color:var(--mute)}
-  section{padding:64px 0}
+/* 設計方向：印刷的年度報告。骨白紙、深褐墨、郵政紅；紅色同時是對帳本蓋在每張訂單上的印章顏色。
+   拉丁字母和數字用 Boska，中文用思源宋體，兩者同屬尖銳的襯線體。 */
+:root{
+  --bg:#e2dccf; --surface:#d7d0c1; --ink:#2a1110; --muted:#6b524c;
+  --accent:#4a6f84; --accent-ink:#fff;
+  --red:#dc1928; --red-ink:#fff; --maroon:#952625; --mustard:#e0a912; --mustard-ink:#2a1110;
+  --night:#1f0c0b; --night-row:#331715; --night-ink:#ececea;
+  --face:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --step-small:clamp(.8125rem,.79rem + .1vw,.875rem);
+  --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
+  --step-lead:clamp(1.25rem,1.1rem + .7vw,1.625rem);
+  --step-head:clamp(2rem,1.3rem + 3.2vw,4rem);
+  --step-display:clamp(4.5rem,12.5vw,11.875rem);
+  --m:32px; --axis:42%;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-body)/1.55 var(--face);letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.02}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+::selection{background:var(--red);color:#fff}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  .top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-  .logo{font:900 21px var(--sans);letter-spacing:.04em;color:var(--ink);text-decoration:none}
-  .btn{display:inline-block;padding:12px 22px;border-radius:10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;background:var(--sheet)}
-  .btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
-  .btn.small{padding:7px 16px;font-size:15px}
+/* 按鈕：方角、單一填色，全頁只有這一種 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;background:var(--accent);color:var(--accent-ink);
+  font-weight:600;text-decoration:none;transition:transform .18s var(--ease),background .18s}
+.btn:hover{background:#3c5d70}
+.btn:active{transform:scale(.97)}
+.link-line{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px;transition:text-underline-offset .2s var(--ease)}
+.link-line:hover{text-underline-offset:11px}
 
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center;padding:40px 0 72px}
-  .lead{font-size:19px;max-width:30em}
-  .cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
+/* ===== 第一屏：二乘二的版面 ===== */
+.board{display:grid;gap:8px;padding:8px;min-height:100svh;grid-template-rows:60px 1fr 1fr;grid-template-columns:1fr 1fr}
+.board > *{min-width:0}
+.top{grid-column:1/-1;display:grid;grid-template-columns:60px 1fr auto;gap:8px}
+.mark{background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:26px;font-weight:900;text-decoration:none}
+.nav{background:var(--surface);display:flex;align-items:center;padding-left:calc(50% - 68px);gap:28px}
+.nav a{text-decoration:none;font-weight:600;padding:8px 0;transition:color .15s}
+.nav a:hover{color:var(--red)}
+.top .btn{min-height:60px;background:var(--ink);color:var(--bg)}
+.top .btn:hover{background:var(--red)}
+.name{background:var(--bg);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.name h1{font-size:var(--step-display);font-weight:600;letter-spacing:-.05em;line-height:.9}
+.name .what{font-size:var(--step-lead);line-height:1.4;margin-top:18px;max-width:24em}
+.tile-ui{background:var(--night);overflow:hidden;position:relative}
+.tile-photo{overflow:hidden;background:var(--surface)}
+.tile-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.say{padding:24px;font-size:var(--step-lead);line-height:1.35;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.say.dark{background:var(--ink);color:var(--bg)}
+.say.red{background:var(--red);color:var(--red-ink)}
+.say .btn{align-self:flex-start;background:var(--bg);color:var(--ink)}
+.say .btn:hover{background:#fff}
 
-  /* 產品示意：用真的版面元件畫，不是圖片 */
-  .mock{position:relative;margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:24px;
-    box-shadow:0 30px 60px -36px color-mix(in srgb,var(--ink) 55%,transparent)}
-  .mock .label{color:var(--mute);font-size:15px;margin:0}
-  .mock .big{font:900 clamp(38px,5vw,52px)/1.2 var(--sans);font-variant-numeric:tabular-nums;margin:0;letter-spacing:-.02em}
-  .strip{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:14px 0 10px}
-  .strip i{display:block;min-width:8px;border-right:2px solid var(--sheet)}
-  .strip i:last-child{border-right:0}
-  .ok{background:var(--green)}
-  .wait{background:repeating-linear-gradient(135deg,var(--amber) 0 5px,transparent 5px 10px)}
-  .late{background:var(--red)}
-  .diff{background:repeating-linear-gradient(135deg,var(--red) 0 3px,transparent 3px 8px)}
-  .legend{display:flex;flex-wrap:wrap;gap:2px 18px;list-style:none;padding:0;margin:0 0 16px;font-size:14px}
-  .legend li{display:flex;align-items:center;gap:7px}
-  .legend i{width:12px;height:12px;border-radius:3px;flex:none}
-  .legend b{font-variant-numeric:tabular-nums}
-  .rows{width:100%;border-collapse:collapse;font-size:14px}
-  .rows th{font-weight:500;color:var(--mute);text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule)}
-  .rows td{padding:8px 6px;border-bottom:1px solid var(--rule);white-space:nowrap}
-  .rows .n{text-align:right;font-variant-numeric:tabular-nums}
-  .pill{display:inline-block;font:600 12.5px/1.75 var(--sans);padding:0 10px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent)}
-  .pill.bad{color:var(--red)} .pill.good{color:var(--green)} .pill.hold{color:var(--amber)}
-  @media (min-width:1180px){.mock .seal{right:-14px}} /* 夠寬才讓印章凸出卡片，否則會撐出橫向捲軸 */
-  .seal{position:absolute;right:6px;top:-26px;font:900 19px/1.35 var(--serif);letter-spacing:.1em;color:var(--red);text-align:center;
-    padding:8px 12px 8px 14px;border:3px solid currentColor;border-radius:6px;background:var(--sheet);transform:rotate(7deg);
-    box-shadow:inset 0 0 0 2px var(--sheet),inset 0 0 0 3.5px currentColor}
-  .seal small{display:block;font:900 26px/1.2 var(--serif);letter-spacing:0}
-  /* 起始只放大到 1.2 倍：再大就會超出頁面邊界，撐出橫向捲軸 */
-  @keyframes thunk{from{transform:rotate(-4deg) scale(1.2);opacity:0}60%{opacity:1}to{transform:rotate(7deg) scale(1)}}
-  @media (prefers-reduced-motion:no-preference){.seal{animation:thunk .4s .5s cubic-bezier(.2,.8,.2,1) both}}
+/* 產品畫面片段（data-ui）：用產品自己的介面當圖片 */
+.app{position:absolute;inset:0;padding:28px 28px 0;color:var(--night-ink);font-size:15px;line-height:1.5}
+.app .lab{color:#cdbcb4}
+.app .big{font-size:clamp(44px,5vw,76px);line-height:1.05;letter-spacing:-.03em;margin:4px 0 16px}
+.app .bar{display:flex;height:30px;gap:3px;margin-bottom:10px}
+.app .bar i{display:block}
+.app .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:18px;color:#e5d9d2}
+.app .key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.app table{width:100%;border-collapse:collapse;font-size:14px}
+.app td{padding:9px 6px;border-top:1px solid #4a2522;white-space:nowrap} /* taste-skill-ignore: data-ui 介面裡的表格 */
+.app td.n{text-align:right}
+.seal{position:absolute;right:26px;top:22px;color:#ff5a4f;border:3px double currentColor;padding:6px 12px;transform:rotate(7deg);text-align:center;font-weight:900;font-size:18px;line-height:1.3}
+.seal b{display:block;font-size:26px;font-family:"Boska",serif;font-weight:500}
+.st{display:inline-block;padding:0 8px;font-weight:600;font-size:13px}
+.st.bad{background:var(--red);color:#fff}
+.st.ok{background:#2f5a3e;color:#fff}
+.st.wait{background:var(--mustard);color:var(--mustard-ink)}
+.c-ok{background:#2f7a4e}.c-wait{background:var(--mustard)}.c-late{background:var(--red)}.c-diff{background:var(--maroon)}
 
-  .pains{list-style:none;padding:0;margin:0;max-width:44em}
-  .pains li{border-top:1px solid var(--rule);padding:18px 0}
-  .pains li:last-child{border-bottom:1px solid var(--rule)}
-  .pains b{display:block;font-size:19px}
+/* ===== 通用排版：42% 的軸線 ===== */
+.wrap{padding:0 var(--m)}
+section{position:relative}
+.gap{padding-top:clamp(120px,14vw,220px)}
 
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px;list-style:none;padding:0;margin:0;counter-reset:s}
-  .steps li{counter-increment:s;border-top:3px solid var(--blue);padding-top:12px}
-  .steps li::before{content:counter(s);font:900 40px/1 var(--sans);color:var(--blue);display:block;margin-bottom:8px}
+/* ===== 1. 舊的對帳方式：標題跨上照片 ===== */
+.intro{min-height:130svh;padding-bottom:120px}
+.intro .ledger{position:absolute;right:0;top:46svh;width:min(720px,50vw);aspect-ratio:2/3;overflow:hidden}
+.intro .ledger img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transform:scale(1.06);transition:transform 1.6s var(--ease)}
+.intro h2{position:relative;z-index:2;padding-top:34svh;font-size:clamp(56px,5.6vw,88px);line-height:1.04;font-weight:400;max-width:66%}
+.intro h2 span{display:block}
+.intro h2 .over{color:var(--ink);background:var(--bg);display:inline;padding:0 .12em;box-decoration-break:clone}
+.intro .lead{max-width:24em;margin-top:40px;font-size:var(--step-lead);line-height:1.45}
+.intro .abacus{width:360px;height:400px;overflow:hidden;margin-top:72px}
+.intro .abacus img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.intro .pains{margin-top:48px;max-width:min(540px,44%);list-style:none;padding:0;display:grid;gap:22px}
+.intro .pains b{display:block;font-size:var(--step-lead);font-weight:600}
 
-  .catch{margin:0;max-width:48em}
-  .catch > div{display:grid;grid-template-columns:132px 1fr;gap:8px 22px;border-top:1px solid var(--rule);padding:18px 0 6px}
-  .catch dt{padding-top:3px}
-  .catch dd{margin:0}
-  .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px;max-width:860px}
+/* ===== 2. 步驟：一條進度列 ===== */
+.steps h2{font-size:clamp(48px,6.4vw,104px);margin-bottom:64px;font-weight:400}
+.stagebar{display:flex;gap:6px;height:22vh;min-height:170px}
+.stagebar > div{padding:20px;font-size:clamp(20px,2vw,30px);line-height:1.15;min-width:12%}
+.stagebar > div:nth-child(1){flex:3;background:var(--ink);color:var(--bg)}
+.stagebar > div:nth-child(2){flex:3;background:var(--maroon);color:#fff}
+.stagebar > div:nth-child(3){flex:1;background:var(--mustard);color:var(--mustard-ink)}
+.stagebar > div:nth-child(4){flex:5;background:var(--red);color:#fff}
+.stagecap{display:flex;gap:6px;margin-top:16px}
+.stagecap p{min-width:12%;font-size:17px;line-height:1.45;padding-right:16px;max-width:22ch}
+.stagecap p:nth-child(1),.stagecap p:nth-child(2){flex:3}.stagecap p:nth-child(3){flex:1}.stagecap p:nth-child(4){flex:5}
+.stagecap b{font-weight:600}
 
-  .safe{background:var(--ink);color:var(--paper)}
-  .safe ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 40px}
-  .safe li{border-top:1px solid color-mix(in srgb,var(--paper) 35%,transparent);padding-top:12px}
+/* ===== 3. 訂單看板（可以點的那一個） ===== */
+.departures{background:var(--night);color:var(--night-ink);margin-top:clamp(120px,14vw,220px);padding:0 12px;overflow:hidden}
+.departures .head{display:grid;grid-template-columns:var(--axis) 1fr;gap:24px;padding:100px 20px 56px}
+.departures h2{grid-column:2;font-size:var(--step-head);font-weight:400}
+.departures .head p{grid-column:2;max-width:30em;margin-top:18px;color:#e5d9d2}
+.rows{display:grid;gap:4px;margin:0 -12px;padding:0 12px 0;transform:translateY(-36px)}
+.row{display:grid;grid-template-columns:5fr 2fr 2fr 2fr minmax(150px,2fr);align-items:center;gap:16px;min-height:72px;padding:0 20px;
+  background:var(--night-row);font-size:clamp(18px,1.9vw,28px);border:0;color:inherit;text-align:left;width:100%;cursor:pointer;font-family:inherit;
+  transition:background .2s var(--ease)}
+.row:hover{background:#45201d}
+.row .stat{justify-self:end;padding:6px 14px;font-size:clamp(15px,1.3vw,20px);font-weight:600}
+.row .detail{display:none}
+.row[aria-expanded=true]{background:var(--accent);color:#fff;min-height:216px;align-items:start;padding-top:22px;cursor:default}
+.row[aria-expanded=true] .detail{display:block;grid-column:1/-1;font-size:17px;line-height:1.55;max-width:62ch;margin-top:-6px}
+.row.cut{min-height:36px;pointer-events:none}
+.row.cut > *{visibility:hidden}
 
-  .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-  .price > div{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:24px}
-  .price .amt{font:900 40px/1.2 var(--sans);font-variant-numeric:tabular-nums;margin:6px 0}
-  .price .amt small{font:500 16px var(--sans);color:var(--mute);margin-left:4px}
-  .price ul{margin:10px 0 0;padding-left:20px}
-  .trial{margin-top:22px;font-size:19px;font-weight:700}
+/* ===== 4. 一張訂單的明細，旁邊加註 ===== */
+.plate{display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px;align-items:start}
+.plate h2{grid-column:1/5;text-align:right;font-size:clamp(32px,2.8vw,40px);font-weight:400}
+.notes-l,.notes-r{position:relative;height:700px}
+.notes-l{grid-column:1/5}.notes-r{grid-column:9/13}
+.note{position:absolute;width:min(24ch,100%);transition:color .2s}
+.notes-l .note{right:0;text-align:right}
+.note h3{font-size:18px;font-weight:600;letter-spacing:0;line-height:1.4}
+.note p{font-size:16px;color:var(--ink);line-height:1.5}
+.note:hover h3,.note:focus-within h3,.note.on h3{color:var(--red)}
+.drawer{grid-column:5/9;justify-self:center;width:380px;height:700px;background:#f3f2f0;color:#1d1412;padding:26px;font-size:15px;line-height:1.5;position:relative}
+.drawer [data-part]{transition:opacity .25s}
+.plate.focus .drawer [data-part]{opacity:.3}
+.plate.focus .drawer [data-part].lit{opacity:1}
+.drawer .t{display:flex;justify-content:space-between;align-items:baseline;font-size:19px;font-weight:600}
+.drawer .t small{font-size:14px;font-weight:400;color:#6b524c}
+.drawer .stamp{display:inline-block;margin:16px 0 12px;color:var(--red);border:3px double currentColor;padding:2px 10px;font-weight:900;font-size:20px;transform:rotate(-4deg)}
+.drawer dl{display:grid;grid-template-columns:1fr auto;margin:6px 0 14px}
+.drawer dt,.drawer dd{padding:6px 0;border-bottom:1px solid #e3d9cc} /* taste-skill-ignore: data-ui 介面裡的表格 */
+.drawer dd{text-align:right}
+.drawer .tot dt,.drawer .tot dd{font-weight:600;border-bottom:2px solid #1d1412}
+.drawer .area{border:1px solid #c9bcae; /* taste-skill-ignore: data-ui 介面裡的輸入框 */ padding:10px;min-height:66px;color:#6b524c;font-size:14px}
+.drawer .ack{margin-top:14px;background:var(--accent);color:#fff;padding:10px 16px;display:inline-block;font-weight:600}
+.drawer h4{margin:12px 0 2px;font-size:14px}
 
-  details{border-top:1px solid var(--rule);max-width:44em}
-  details:last-of-type{border-bottom:1px solid var(--rule)}
-  summary{cursor:pointer;padding:16px 0;font-weight:700;font-size:18px}
-  details p{color:var(--mute);margin:-4px 0 18px}
+/* ===== 5. 費用：兩塊色面 ===== */
+.price{display:grid;grid-template-columns:7fr 5fr;margin-top:clamp(120px,14vw,220px)}
+.plan{min-height:90svh;padding:40px var(--m);display:flex;flex-direction:column}
+.plan.free{background:var(--red);color:#fff}
+.plan.help{background:var(--mustard);color:var(--mustard-ink)}
+.plan h2{font-size:clamp(40px,5vw,80px);font-weight:400}
+.plan .who{font-size:20px;line-height:1.45;max-width:26ch;margin-top:18px}
+.plan .incl{max-width:36ch;margin-top:28px;font-size:17px;line-height:1.55}
+.plan .foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.plan .amt{font-family:"Boska",serif;font-size:clamp(72px,10vw,170px);line-height:.85;letter-spacing:-.03em;font-weight:400}
+.plan .amt small{font-family:var(--face);font-size:18px;letter-spacing:0;margin-left:10px}
+.plan.free .btn{background:var(--bg);color:var(--ink)}
+.plan.free .btn:hover{background:#fff}
+.plan.help .btn{background:var(--ink);color:var(--bg)}
+.plan.help .btn:hover{background:var(--maroon)}
 
-  .end{text-align:left}
-  .end h2{font-size:clamp(28px,4.4vw,44px)}
-  footer{padding:28px 0 48px;border-top:1px solid var(--rule)}
+/* ===== 6. 常見問題：讀的文字 ===== */
+.faq{display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px}
+.faq h2{grid-column:1/4;font-size:clamp(28px,2.4vw,32px);font-weight:400}
+.faq .text{grid-column:5/13;columns:2;column-gap:56px;font-size:17px;line-height:1.55}
+.faq .text p{break-inside:avoid;margin-bottom:20px}
+.faq .text b{font-weight:600}
 
-  /* 草稿標記：要換成你自己資料的地方。上線前把 .draft 那一條和 class="todo" 拿掉 */
-  .draft{background:color-mix(in srgb,var(--amber) 16%,var(--sheet));border-bottom:2px dashed var(--amber);padding:10px 0;font-size:15px}
-  .todo{outline:2px dashed var(--amber);outline-offset:4px;border-radius:4px}
+/* ===== 7. 三張照片，然後一塊色面 ===== */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(96px,10vw,160px)}
+.strip img{width:100%;height:40svh;min-height:260px;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.close{background:var(--ink);color:var(--bg);min-height:44svh;padding:56px var(--m);display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:start}
+.close h2{font-size:clamp(26px,2.2vw,30px);line-height:1.4;font-weight:400;max-width:26ch}
+.close h2 a{color:#fff}
+.close .small{margin-top:32px;font-size:17px;max-width:40ch;color:#e5d9d2}
+.close .who{justify-self:end;align-self:end;max-width:24ch;font-size:17px;color:#e5d9d2}
+.close .who b{display:block;color:#fff;font-size:var(--step-lead);font-weight:600}
 
-  @media (max-width:820px){
-    section{padding:48px 0}
-    .hero{grid-template-columns:1fr;gap:54px;padding:20px 0 56px}
-    .seal{right:6px}
-    .catch > div{grid-template-columns:1fr}
-    .more{grid-template-columns:1fr}
-  }
+/* ===== 8. 頁尾：聯絡方式就是標題 ===== */
+footer{background:var(--red);color:#fff;min-height:90svh;padding:40px var(--m) 28px;display:flex;flex-direction:column}
+footer .notes{display:flex;justify-content:space-between;gap:24px;font-size:16px}
+footer .notes p{max-width:46ch}
+footer .contact{margin-top:auto;font-size:clamp(56px,9vw,150px);line-height:1;letter-spacing:-.03em;font-weight:600;text-decoration:none;display:block;transition:transform .3s var(--ease)}
+footer .contact:hover{transform:translateX(12px)}
+footer .meta{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px;font-size:15px;margin-top:40px;line-height:1.55}
+footer .credits{max-width:60ch}
+footer .meta .r{text-align:right}
+
+/* ===== 動態：只用 transform 和 opacity，減少動態時全部停用 ===== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.no-js .reveal{opacity:1;transform:none}
+.shutter{clip-path:inset(0 0 100% 0)}
+.shutter.open{clip-path:inset(0 0 0 0);transition:clip-path 1.1s var(--ease)}
+.shutter .app{transform:scale(1.12);transition:transform 1.4s var(--ease)}
+.shutter.open .app{transform:none}
+.seal{animation:thunk .45s 1.2s var(--ease) both}
+@keyframes thunk{from{opacity:0;transform:rotate(-4deg) scale(1.2)}to{opacity:1;transform:rotate(7deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  .shutter{clip-path:none}
+  .shutter .app,.intro .ledger img{transform:none}
+}
+
+/* ===== 手機 ===== */
+@media (max-width:820px){
+  :root{--m:20px}
+  .board{gap:6px;padding:6px;grid-template-columns:1fr;grid-template-rows:auto}
+  .top{grid-template-columns:56px 1fr;grid-template-rows:56px}
+  .top .nav{display:none}
+  .top .btn{min-height:56px}
+  .name{min-height:30svh}
+  .name h1{font-size:22vw}
+  .tile-ui{min-height:410px}
+  .tile-photo{order:5;aspect-ratio:4/3}
+  .pair{order:4}
+  .pair{grid-template-columns:1fr 1fr;gap:6px}
+  .say{font-size:18px;padding:18px;min-height:56vw}
+  .intro{min-height:0;padding-bottom:40px}
+  .intro h2{padding-top:72px;font-size:10vw;max-width:none}
+  .intro .ledger{position:relative;top:0;width:75%;margin:-1.1em 0 0 auto;z-index:1}
+  .intro h2{z-index:2}
+  .intro .lead{font-size:17px;margin-top:28px}
+  .intro .pains{max-width:none}
+  .intro .abacus{width:50%;height:auto;aspect-ratio:9/10;margin-top:40px}
+  .steps h2{font-size:11vw;margin-bottom:32px}
+  .stagebar{flex-direction:column;height:70svh;min-height:520px}
+  .stagebar > div{min-height:72px;font-size:22px}
+  .stagecap{display:none}
+  .stagebar > div p.sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:16px;margin-top:6px}
+  .departures{padding:0 8px}
+  .departures .head{grid-template-columns:1fr;padding:72px 12px 40px}
+  .departures h2,.departures .head p{grid-column:1}
+  .row{grid-template-columns:1fr auto;min-height:64px;font-size:20px;padding:0 14px}
+  .row .hide{display:none}
+  .row[aria-expanded=true]{min-height:200px}
+  .row[aria-expanded=true] .hide{display:block;grid-column:1/-1;font-size:16px}
+  .plate{grid-template-columns:1fr}
+  .plate h2{grid-column:1;text-align:left;font-size:26px;margin-bottom:24px}
+  .notes-l,.notes-r{display:none}
+  .drawer{grid-column:1;width:100%;max-width:400px;height:auto}
+  .mnotes{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:24px}
+  .price{grid-template-columns:1fr}
+  .plan{min-height:70svh;padding:28px 20px}
+  .plan h2{font-size:12vw}
+  .plan .amt{font-size:24vw}
+  .plan .foot{flex-direction:column;align-items:stretch}
+  .plan .btn{width:100%}
+  .faq{grid-template-columns:1fr}
+  .faq h2{grid-column:1;font-size:24px;margin-bottom:20px}
+  .faq .text{grid-column:1;columns:1;font-size:16px}
+  .faq .text p{margin-bottom:18px}
+  .strip{grid-template-columns:1fr 1fr}
+  .strip img:first-child{grid-column:1/-1;height:auto;aspect-ratio:4/3}
+  .strip img{height:auto;min-height:0;aspect-ratio:1}
+  .close{grid-template-columns:1fr;padding:40px 20px}
+  .close h2{font-size:22px}
+  .close .who{justify-self:start}
+  footer .notes{flex-direction:column}
+  footer .contact{font-size:15vw}
+  footer .meta{grid-template-columns:1fr;font-size:16px;gap:10px}
+  footer .meta .r{text-align:left}
+}
+.mnotes{display:none}
+.mnotes h3{font-size:16px;font-weight:600;letter-spacing:0;line-height:1.4}
+.mnotes p{font-size:16px;color:var(--ink)}
 </style>
 </head>
-<body>
-<div class="draft"><div class="wrap">這是草稿，還沒填聯絡連結。用記事本打開這個檔案，把最下面 CONTACT_URL 那一行換成你的 LINE 連結，這條提示就會自動消失。</div></div>
+<body class="no-js">
 
-<div class="wrap">
-  <header class="top">
-    <a class="logo" href="#top" id="top">對帳本</a>
-    <a class="btn small" href="recon.html">免費開始用</a>
-  </header>
-
-  <main>
-  <div class="hero">
-    <div>
-      <h1>平台撥款，<br>每一筆都對過了嗎？</h1>
-      <p class="lead">把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張被少撥。不用再開兩個 Excel，一筆一筆比訂單編號。</p>
-      <div class="cta">
-        <a class="btn primary" href="recon.html">免費開始用</a>
-        <a class="btn" href="recon.html#demo">先看示範</a>
-      </div>
-      <p class="fine">免費使用，不用註冊。資料只存在你自己的電腦，也不用給任何人你的賣場密碼。</p>
-    </div>
-
-    <figure class="mock" aria-label="對帳本畫面示意，使用示範資料">
-      <div class="seal" aria-hidden="true">還沒入帳<small>$2,012</small></div>
-      <p class="label">這一季的應收款，共 68 張訂單</p>
-      <p class="big">$41,080</p>
-      <div class="strip" aria-hidden="true"><i class="ok" style="flex:34507"></i><i class="wait" style="flex:3016"></i><i class="late" style="flex:2012"></i><i class="diff" style="flex:1545"></i></div>
-      <ul class="legend">
-        <li><i class="ok"></i>已入帳 <b>$34,507</b></li>
-        <li><i class="wait"></i>等待入帳 <b>$3,016</b></li>
-        <li><i class="late"></i>逾期未入帳 <b>$2,012</b></li>
-        <li><i class="diff"></i>金額不符 <b>$1,545</b></li>
-      </ul>
-      <table class="rows">
-        <thead><tr><th>訂單編號</th><th class="n">應收</th><th class="n">實收</th><th>判定</th></tr></thead>
-        <tbody>
-          <tr><td>2611067Z8507</td><td class="n">$412</td><td class="n">$352</td><td><span class="pill bad">少撥 $60</span></td></tr>
-          <tr><td>261101JHD511</td><td class="n">$713</td><td class="n"></td><td><span class="pill bad">逾期未入帳</span></td></tr>
-          <tr><td>261107DSQ206</td><td class="n">$823</td><td class="n">$823</td><td><span class="pill good">已入帳</span></td></tr>
-        </tbody>
-      </table>
-      <figcaption class="fine" style="margin-top:12px">畫面上是示範資料。</figcaption>
-    </figure>
+<header class="board" id="top">
+  <div class="top">
+    <a class="mark" href="#top" aria-label="對帳本，回到頁首">帳</a>
+    <nav class="nav" aria-label="頁面導覽">
+      <a href="#how">怎麼用</a><a href="#board">看看結果</a><a href="#price">費用</a><a href="#faq">問題</a>
+    </nav>
+    <a class="btn" href="recon.html">免費開始用</a>
   </div>
 
-  <section style="padding-top:0">
-    <h2>你現在是怎麼對帳的？</h2>
+  <div class="name">
+    <h1>對帳本</h1>
+    <p class="what">給蝦皮賣家的免費對帳工具：比對訂單和撥款，抓出沒入帳、被少撥的訂單。</p>
+  </div>
+
+  <figure class="tile-ui shutter" aria-label="對帳本的總覽畫面，示範資料">
+    <div class="app" data-ui>
+      <div class="seal" aria-hidden="true">還沒入帳<b class="num">$2,012</b></div>
+      <div class="lab">這一季的應收款，共 68 張訂單</div>
+      <div class="big num">$41,080</div>
+      <div class="bar"><i class="c-ok" style="flex:34507"></i><i class="c-wait" style="flex:3016"></i><i class="c-late" style="flex:2012"></i><i class="c-diff" style="flex:1545"></i></div>
+      <div class="key num"><span><i class="c-ok"></i>已入帳 $34,507</span><span><i class="c-wait"></i>等待入帳 $3,016</span><span><i class="c-late"></i>逾期未入帳 $2,012</span><span><i class="c-diff"></i>金額不符 $1,545</span></div>
+      <table class="num"><tbody>
+        <tr><td>2611067Z8507</td><td class="n">應收 $412</td><td class="n">實收 $352</td><td class="n"><span class="st bad">少撥 $60</span></td></tr>
+        <tr><td>261101JHD511</td><td class="n">應收 $713</td><td class="n">未入帳</td><td class="n"><span class="st bad">逾期未入帳</span></td></tr>
+        <tr><td>261107DSQ206</td><td class="n">應收 $823</td><td class="n">實收 $823</td><td class="n"><span class="st ok">已入帳</span></td></tr>
+        <tr><td>261113FMSA01</td><td class="n">應收 $713</td><td class="n">未入帳</td><td class="n"><span class="st wait">等待入帳</span></td></tr>
+      </tbody></table>
+    </div>
+  </figure>
+
+  <figure class="tile-photo"><img src="assets/abacus.jpg" width="1400" height="760" alt="一把傳統的中式算盤，紅色算珠"></figure>
+
+  <div class="pair">
+    <p class="say dark">把訂單報表和進帳報表拖進來，沒入帳、被少撥的訂單會一張一張被標出來。</p>
+    <div class="say red">
+      <p>免費，不用註冊，報表不離開你的電腦。</p>
+      <a class="btn" href="recon.html#demo">先看示範</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro wrap" aria-labelledby="intro-t">
+    <h2 id="intro-t" class="reveal"><span>月底對帳，</span><span><span class="over">還在開兩個 Excel？</span></span></h2>
+    <figure class="ledger"><img src="assets/ledger.jpg" width="1100" height="1650" alt="一本 1919 年的應付帳款帳簿，封面已經斑駁" loading="lazy"></figure>
+    <p class="lead reveal">一個 Excel 是訂單，一個是撥款。用訂單編號一筆一筆比，比到眼睛花，差幾十塊的那張還是找不到。</p>
     <ul class="pains">
-      <li><b>開兩個 Excel，用訂單編號一筆一筆比</b><span class="mute">一個月幾百張訂單，比到眼睛花。日期範圍一沒對齊，又要重來。</span></li>
-      <li><b>月底發現錢少了，卻不知道是哪一張</b><span class="mute">優惠券、運費、退款、帳款調整全混在一起，差幾十塊最難找。</span></li>
-      <li><b>太麻煩，乾脆相信平台</b><span class="mute">大部分時候沒事。但漏掉的那幾張，只有你自己會發現。</span></li>
+      <li class="reveal"><b>日期範圍一沒對齊，就要重來</b>訂單報表和進帳報表的期間不一樣，比對的結果就不準。</li>
+      <li class="reveal"><b>錢少了，卻不知道是哪一張</b>優惠券、運費、退款和帳款調整混在一起，差額最難追。</li>
+      <li class="reveal"><b>太麻煩，乾脆相信平台</b>大部分時候沒事。漏掉的那幾張，只有你自己會發現。</li>
     </ul>
+    <figure class="abacus reveal"><img src="assets/box.jpg" width="1400" height="933" alt="一個用膠帶封好的紙箱" loading="lazy"></figure>
   </section>
 
-  <section>
-    <h2>三個步驟，每個月做一次</h2>
-    <ol class="steps">
-      <li><h3>匯出訂單報表</h3><p class="mute">在賣家中心的訂單頁面，選好日期範圍後匯出。</p></li>
-      <li><h3>匯出進帳報表</h3><p class="mute">在「我的進帳」匯出同一段期間的款項報表。</p></li>
-      <li><h3>兩個檔案一起拖進來</h3><p class="mute">每張訂單有沒有入帳、金額對不對，直接列給你看。</p></li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>它會幫你抓出這些</h2>
-    <dl class="catch">
-      <div><dt><span class="pill bad">逾期未入帳</span></dt>
-      <dd><h3>訂單完成很久了，錢卻沒進來</h3><p class="mute">超過你設定的天數還沒入帳，就會標出來。一鍵複製訂單編號，直接貼給平台客服。</p></dd></div>
-      <div><dt><span class="pill bad">金額不符</span></dt>
-      <dd><h3>有入帳，但數字對不上</h3><p class="mute">告訴你每一張差多少，點進去看金額是怎麼算的。確認過沒問題可以標記，下次不再提醒。</p></dd></div>
-      <div><dt><span class="pill bad">查無訂單</span></dt>
-      <dd><h3>有一筆錢，卻找不到對應的訂單</h3><p class="mute">通常是帳款調整或扣款。至少你會知道有這筆，而不是月底才覺得怪怪的。</p></dd></div>
-      <div><dt><span class="pill hold">等待入帳</span></dt>
-      <dd><h3>還在路上的錢有多少</h3><p class="mute">剛成立的訂單不會亂報警，只會告訴你還有多少錢等著進來。</p></dd></div>
-    </dl>
-  </section>
-
-  <section>
-    <h2>對完帳，順便把這些也整理好</h2>
-    <div class="more">
-      <div><h3>每月報表</h3><p class="mute">營業額、手續費佔比、已入帳和未入帳，每個月一行。可以列印或匯出 Excel 給會計。</p></div>
-      <div><h3>真正賺多少</h3><p class="mute">填上每項商品的成本，就算出扣掉手續費和成本之後的毛利，還會跟上個月比。</p></div>
-      <div><h3>哪個商品賣最好</h3><p class="mute">各商品的銷量排行和佔比，不用自己拉樞紐分析。</p></div>
-      <div><h3>好幾間賣場</h3><p class="mute">每間賣場各自一本帳，一個選單就能切換。</p></div>
+  <section class="steps wrap gap" id="how" aria-labelledby="how-t">
+    <h2 id="how-t" class="reveal">每個月做一次就好</h2>
+    <div class="stagebar reveal" data-ui>
+      <div>約一分鐘<p class="sr">先在賣家中心匯出訂單報表，選好日期範圍。</p></div>
+      <div>約一分鐘<p class="sr">再到「我的進帳」匯出同一段期間的款項報表。</p></div>
+      <div>幾秒<p class="sr">然後把兩個檔案一起拖進對帳本。</p></div>
+      <div>看有幾筆要追<p class="sr">最後處理被標出來的訂單：逾期的複製給客服，少撥的看差在哪。</p></div>
+    </div>
+    <div class="stagecap" aria-hidden="true">
+      <p><b>先</b>在賣家中心匯出訂單報表，選好日期範圍。</p>
+      <p><b>再</b>到「我的進帳」匯出同一段期間的款項報表。</p>
+      <p><b>然後</b>把兩個檔案一起拖進來。</p>
+      <p><b>最後</b>處理被標出來的訂單：逾期的一鍵複製給客服，少撥的看差在哪。</p>
     </div>
   </section>
-  </main>
-</div>
 
-<section class="safe">
-  <div class="wrap">
-    <h2>你的訂單和客人資料，不會離開你的電腦</h2>
-    <ul>
-      <li><h3>不上傳</h3><p>報表是在你的瀏覽器裡處理的，沒有傳到任何伺服器。</p></li>
-      <li><h3>不用帳號密碼</h3><p>不用註冊，更不用把賣場的登入資料交給任何人。</p></li>
-      <li><h3>隨時帶走或刪掉</h3><p>可以下載備份檔，也可以一鍵清空全部資料。</p></li>
-    </ul>
+  <section class="departures" id="board" aria-labelledby="board-t">
+    <div class="head">
+      <h2 id="board-t" class="reveal">每張訂單都有判定</h2>
+      <p class="reveal">這是示範資料裡的九張訂單。點任何一張，看它為什麼被這樣標記。</p>
+    </div>
+    <div class="rows" data-ui>
+      <div class="row cut" aria-hidden="true"><span>.</span></div>
+      <button class="row" aria-expanded="false" type="button"><span class="num">261107DSQ206</span><span class="num hide">11/07</span><span class="num hide">應收 $823</span><span class="num hide">實收 $823</span><span class="stat st ok">已入帳</span><span class="detail">實收和應收一致，不用處理。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">26101451GA26</span><span class="num hide">10/14</span><span class="num hide">應收 $412</span><span class="num hide">實收 $352</span><span class="stat st bad">少撥 $60</span><span class="detail">實收比應收少 $60。常見原因是優惠券或運費由賣家負擔、部分退款，或是有帳款調整。核對過沒問題，可以標為已確認。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">261113FMSA01</span><span class="num hide">11/13</span><span class="num hide">應收 $713</span><span class="num hide">未入帳</span><span class="stat st wait">等待入帳</span><span class="detail">成立 3 天，還在 14 天的等待期內。下次匯入進帳報表時會自動更新。</span></button>
+      <button class="row" aria-expanded="true" type="button"><span class="num">261101JHD511</span><span class="num hide">11/01</span><span class="num hide">應收 $713</span><span class="num hide">未入帳</span><span class="stat st bad">逾期未入帳</span><span class="detail">這張訂單成立超過 14 天，還沒有入帳紀錄。先確認進帳報表的日期範圍有涵蓋到；有的話，按「複製客服訊息」，帶著訂單編號問平台客服。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">000000SAMPLE99</span><span class="num hide">10/27</span><span class="num hide">無訂單</span><span class="num hide">實收 -$35</span><span class="stat st bad">查無訂單</span><span class="detail">進帳報表裡有這筆錢，訂單報表裡卻找不到這張訂單。通常是訂單報表的日期範圍不夠，或是一筆帳款調整。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">2610048OES34</span><span class="num hide">10/04</span><span class="num hide">應收 $476</span><span class="num hide">未入帳</span><span class="stat st bad">逾期未入帳</span><span class="detail">成立 26 天還沒入帳。這一筆和上面那筆可以一起複製成一則訊息貼給客服。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">261104390508</span><span class="num hide">11/04</span><span class="num hide">應收 $1,665</span><span class="num hide">實收 $1,665</span><span class="stat st ok">已入帳</span><span class="detail">實收和應收一致，不用處理。</span></button>
+      <button class="row" aria-expanded="false" type="button"><span class="num">260921ELE045</span><span class="num hide">09/21</span><span class="num hide">應收 $364</span><span class="num hide">實收 $304</span><span class="stat st bad">少撥 $60</span><span class="detail">又是少撥 $60。好幾張都差同一個數字時，對帳本會提示你：很可能是公式少算了某個欄位，例如賣場優惠券。</span></button>
+      <div class="row cut" aria-hidden="true"><span>.</span></div>
+    </div>
+  </section>
+
+  <section class="plate wrap gap" aria-labelledby="plate-t" id="plate">
+    <h2 id="plate-t" class="reveal">每一張都說得出原因</h2>
+    <div class="notes-l">
+      <div class="note" style="top:120px" data-for="stamp" tabindex="0"><h3>判定</h3><p>已入帳、逾期、少撥或查無訂單，一眼就看到。</p></div>
+      <div class="note" style="top:220px" data-for="why" tabindex="0"><h3>原因</h3><p>用白話說可能的原因，和下一步該做什麼。</p></div>
+      <div class="note" style="top:330px" data-for="items" tabindex="0"><h3>商品</h3><p>這張訂單買了什麼、各幾件。</p></div>
+    </div>
+    <div class="drawer reveal" data-ui aria-label="訂單明細的畫面，示範資料">
+      <div class="t" data-part="head">訂單 26101451GA26 <small>關閉</small></div>
+      <div data-part="stamp"><span class="stamp">金額不符</span></div>
+      <p data-part="why">實收比應收少 $60。常見原因是優惠券或運費由賣家負擔、部分退款，或是有帳款調整。</p>
+      <div data-part="items"><h4>商品</h4>保溫杯 500ml × 1</div>
+      <div data-part="money"><h4>金額</h4>
+        <dl class="num"><dt>訂單金額</dt><dd>$450</dd><dt>手續費等扣項</dt><dd>-$38</dd><div class="tot" style="display:contents"><dt>應收</dt><dd>$412</dd></div></dl>
+      </div>
+      <div data-part="paid"><dl class="num"><dt>入帳 2026-10-19</dt><dd>$352</dd><div class="tot" style="display:contents"><dt>差額</dt><dd style="color:var(--red)">-$60</dd></div></dl></div>
+      <div data-part="note"><h4>備註</h4><div class="area">已問過客服，是運費補貼</div><span class="ack">標為已確認</span></div>
+    </div>
+    <div class="notes-r">
+      <div class="note" style="top:420px" data-for="money" tabindex="0"><h3>金額拆解</h3><p>訂單金額減掉扣項，就是應該收到的錢。</p></div>
+      <div class="note" style="top:530px" data-for="paid" tabindex="0"><h3>入帳紀錄</h3><p>實際撥進來幾筆、哪一天、差多少。</p></div>
+      <div class="note" style="top:610px" data-for="note" tabindex="0"><h3>備註和確認</h3><p>查清楚了就寫下原因、標為已確認，下次不再提醒。</p></div>
+    </div>
+    <div class="mnotes">
+      <div><h3>判定</h3><p>一眼看到是哪一種問題。</p></div>
+      <div><h3>原因</h3><p>白話說明和下一步。</p></div>
+      <div><h3>金額拆解</h3><p>應該收到多少錢。</p></div>
+      <div><h3>入帳紀錄</h3><p>實際撥進來多少。</p></div>
+      <div><h3>商品</h3><p>買了什麼、幾件。</p></div>
+      <div><h3>備註和確認</h3><p>查清楚就不再提醒。</p></div>
+    </div>
+  </section>
+
+  <section class="price" id="price" aria-label="費用">
+    <div class="plan free">
+      <h2 class="reveal">自己用</h2>
+      <p class="who reveal">給想自己每個月對一次帳的賣家。</p>
+      <p class="incl reveal">全部功能都能用：自動判定、試算手續費公式、月報、商品毛利、好幾間賣場。不用註冊，打開就能用，報表只在你的瀏覽器處理。</p>
+      <div class="foot"><p class="amt num">NT$0</p><a class="btn" href="recon.html">免費開始用</a></div>
+    </div>
+    <div class="plan help">
+      <h2 class="reveal">有人陪你做</h2>
+      <p class="who reveal">給想要有人帶著做第一次的賣家。</p>
+      <p class="incl reveal">用你的真實報表把欄位和公式對好，陪你對完一個月的帳，教你之後自己做。之後每月 NT$300：報表格式變了幫你調整，有問題直接問。不確定需不需要，可以先免費對一個月。</p>
+      <div class="foot"><p class="amt num">1,500<small>元，一次</small></p><a class="btn" data-contact href="#contact">用 LINE 找我</a></div>
+    </div>
+  </section>
+
+  <section class="faq wrap gap" id="faq" aria-labelledby="faq-t">
+    <h2 id="faq-t" class="reveal">常見問題</h2>
+    <div class="text reveal">
+      <p><b>真的免費嗎？</b>是。工具本身免費，全部功能都能用，也不用註冊。只有你想要有人幫你設定、校正，或教你怎麼用的時候才收費。</p>
+      <p><b>我的報表會被傳到哪裡？</b>哪裡都不會。報表只在你自己的瀏覽器裡處理，頁面還設了規則，禁止它對外傳送任何資料。也不需要你的賣場帳號密碼。</p>
+      <p><b>一定要是蝦皮嗎？</b>不一定。只要平台能匯出訂單報表和入帳報表，裡面有訂單編號和金額，就能用。匯入時程式會自動判斷欄位，你也可以自己調整。</p>
+      <p><b>應收是怎麼算的？</b>訂單金額減掉手續費等扣項，再加上平台補貼。訂單和進帳報表一起匯入時，對帳本會用實際入帳金額試算，建議最對得上的公式。</p>
+      <p><b>真的對得上嗎？</b>已經用真實的蝦皮報表驗證過，每張訂單都對上。每個賣場的優惠和運費設定不同，對不上時，匯入畫面可以調整要扣哪些欄位。</p>
+      <p><b>需要安裝什麼嗎？</b>不用。用電腦的 Chrome 或 Edge 打開就能用。報表是 Excel 或 CSV 都可以，民國年的日期也會自動換算。</p>
+      <p><b>我不太會用電腦，可以嗎？</b>可以。每個月就是匯出兩個檔案、拖進來，裡面也有說明頁。想要有人帶，第一次設定會陪你做一遍。</p>
+      <p><b>匯入錯檔案會不會把帳弄亂？</b>不會。匯入之後可以一鍵復原，同一份報表匯入兩次也不會重複計算。</p>
+      <p><b>我有好幾間賣場？</b>每間賣場各自一本帳，從上方的選單切換。</p>
+      <p><b>手機可以用嗎？</b>可以用手機看結果。匯出報表和拖檔案這兩步，建議在電腦上做。</p>
+    </div>
+  </section>
+
+  <div class="strip" aria-label="賣家每天會經過的地方">
+    <img class="reveal" src="assets/ibox.jpg" width="1400" height="1050" alt="台北車站地下街的郵局 i 郵箱包裹櫃" loading="lazy">
+    <img class="reveal" src="assets/scooters.jpg" width="1400" height="1050" alt="台北街邊停成一排的機車和招牌" loading="lazy">
+    <img class="reveal" src="assets/store.jpg" width="1200" height="1200" alt="台北街頭夜裡的便利商店" loading="lazy">
   </div>
-</section>
-
-<div class="wrap">
-  <section id="price">
-    <h2>工具免費，需要幫忙才收費</h2>
-    <div class="price">
-      <div>
-        <h3>自己用</h3>
-        <p class="amt">NT$0</p>
-        <ul class="mute">
-          <li>全部功能都能用</li>
-          <li>不用註冊，打開就能用</li>
-          <li>匯入時會自動幫你試算公式</li>
-        </ul>
-        <p style="margin:18px 0 0"><a class="btn primary" href="recon.html">免費開始用</a></p>
-      </div>
-      <div>
-        <h3>第一次設定</h3>
-        <p class="amt">NT$1,500<small>一次</small></p>
-        <ul class="mute">
-          <li>用你的真實報表把欄位和公式對好</li>
-          <li>陪你實際對完一個月的帳</li>
-          <li>教你之後怎麼自己做</li>
-        </ul>
-        <p style="margin:18px 0 0"><a class="btn" data-contact href="#contact">用 LINE 找我</a></p>
-      </div>
-      <div>
-        <h3>之後每個月</h3>
-        <p class="amt">NT$300<small>每月</small></p>
-        <ul class="mute">
-          <li>平台報表格式變了，幫你調整</li>
-          <li>有問題可以直接問</li>
-        </ul>
-      </div>
+  <section class="close" id="contact" aria-labelledby="close-t">
+    <div>
+      <h2 id="close-t">拿你上個月的報表，<a class="link-line" href="recon.html">自己對一次</a>，看看有沒有漏掉的錢。</h2>
+      <p class="small">不用先付錢，也不用準備什麼。想要有人陪你做第一次，用 LINE 找我。</p>
     </div>
-    <p class="trial">不確定需不需要有人幫忙？先免費幫你對一個月的帳，覺得有用再談。</p>
+    <p class="who"><b>子安</b>做對帳本的人，有問題直接用 <a class="link-line" data-contact href="#contact">LINE</a> 問我，我會幫你看報表。</p>
   </section>
+</main>
 
-  <section>
-    <h2>常見問題</h2>
-    <details><summary>真的免費嗎？</summary><p>是。工具本身免費，全部功能都能用，也不用註冊。只有你想要有人幫你設定、校正，或是教你怎麼用的時候才收費。</p></details>
-    <details><summary>一定要是蝦皮嗎？</summary><p>不一定。只要平台能匯出訂單報表和入帳報表，裡面有訂單編號和金額，就能用。匯入時程式會自動判斷欄位，你也可以自己調整。</p></details>
-    <details><summary>需要安裝什麼嗎？</summary><p>不用。用電腦的 Chrome 或 Edge 打開檔案就能用，沒有網路也可以。</p></details>
-    <details><summary>我不太會用電腦，可以嗎？</summary><p>可以。每個月就是匯出兩個檔案、拖進來，裡面也有說明頁。想要有人帶的話，第一次設定會陪你做一遍。</p></details>
-    <details><summary>匯入錯檔案會不會把帳弄亂？</summary><p>不會。匯入之後可以一鍵復原，同一份報表匯入兩次也不會重複計算。</p></details>
-    <details><summary>手機可以用嗎？</summary><p>可以用手機看結果。匯出報表和拖檔案這兩步，建議在電腦上做。</p></details>
-  </section>
+<footer>
+  <div class="notes">
+    <p>對帳本：免費的蝦皮對帳工具。報表只在你的瀏覽器處理，不會上傳。</p>
+    <a href="#top">回到頁首</a>
+  </div>
+  <a class="contact" data-contact href="#contact">LINE 找子安</a>
+  <div class="meta">
+    <p><a href="recon.html">打開對帳本</a>　<a href="recon.html#demo">看示範</a>　<a href="https://github.com/pagani951221-tech/duizhangben">原始碼</a></p>
+    <p class="credits">照片：<a href="https://collections.museumsvictoria.com.au/items/2030196">Ledger, Kodak Archive, Accounts Payable 1919–1928</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，Museums Victoria；<a href="https://commons.wikimedia.org/w/index.php?curid=107274996">Traditional Chinese abacus</a>，Jccsvq，<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=32735531">FamilyMart and Another Convenience Store</a>，16nickw，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>；<a href="https://commons.wikimedia.org/wiki/File:TRA_Taipei_Station_(4)_iBox_20190615.jpg">TRA Taipei Station (4) iBox</a>，Solomon203，<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=201646402">Small Cardboard Moving Box Taped Closed</a>，HireAHelper，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>；<a href="https://wordpress.org/photos/photo/999675715d/">A row of mopeds parked along a street curb in Taipei</a>，Jonathan Desrosiers，<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>。照片皆轉為黑白。對帳本是獨立開發的工具，和任何電商平台沒有合作或隸屬關係。</p>
+    <p class="r">台中，2026</p>
+  </div>
+</footer>
 
-  <section class="end" id="contact">
-    <h2>拿你上個月的報表來，<br>看看有沒有漏掉的錢。</h2>
-    <p class="lead">自己來不用付錢：打開對帳本，把兩份報表拖進去就好。想要有人陪你做第一次，再找我。</p>
-    <div class="cta">
-      <a class="btn primary" href="recon.html">免費開始用</a>
-      <a class="btn todo" data-contact href="#contact">用 LINE 找我幫忙</a>
-    </div>
-  </section>
-
-  <footer class="fine">對帳本是獨立開發的對帳工具，和任何電商平台沒有合作或隸屬關係。</footer>
-</div>
 <script>
-// 上線前只要改這一行：填上你的 LINE 連結，例如 'https://line.me/ti/p/你的ID'。填好後草稿提示會自動消失。
+// 上線前只要改這一行：填上你的 LINE 連結，例如 'https://line.me/ti/p/你的ID'。
 const CONTACT_URL = 'https://line.me/ti/p/DVs_lVXQbH';
 for (const a of document.querySelectorAll('[data-contact]')) {
-  if (CONTACT_URL) { a.href = CONTACT_URL; a.target = '_blank'; a.rel = 'noopener'; a.classList.remove('todo'); }
+  if (CONTACT_URL) { a.href = CONTACT_URL; a.target = '_blank'; a.rel = 'noopener'; }
   else a.textContent += '（還沒填連結）';
 }
-// 網址加 ?og 也會隱藏草稿提示，那是用來產生分享預覽圖的
-if (CONTACT_URL || new URLSearchParams(location.search).has('og')) document.querySelector('.draft').remove();
+document.body.classList.remove('no-js');
+
+// 訂單看板：點一張打開，其他的收起來
+const rows = [...document.querySelectorAll('.rows button.row')];
+for (const r of rows) r.addEventListener('click', () => { for (const x of rows) x.setAttribute('aria-expanded', String(x === r)); });
+
+// 明細面板的旁註：指到或聚焦一則註解，面板上對應的部分保持清楚，其餘變淡
+const plate = document.querySelector('.plate');
+for (const n of document.querySelectorAll('.note')) {
+  const on = () => { plate.classList.add('focus'); n.classList.add('on'); for (const p of plate.querySelectorAll('[data-part]')) p.classList.toggle('lit', p.dataset.part === n.dataset.for); };
+  const off = () => { plate.classList.remove('focus'); n.classList.remove('on'); };
+  n.addEventListener('mouseenter', on); n.addEventListener('mouseleave', off);
+  n.addEventListener('focus', on); n.addEventListener('blur', off);
+}
+
+// 進場：每個區塊的標題、文字、圖片依序出現；第一屏的產品畫面用快門打開
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shutter = document.querySelector('.shutter');
+if (still) shutter.classList.add('open'); else requestAnimationFrame(() => setTimeout(() => shutter.classList.add('open'), 120));
+const io = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    const sibs = [...e.target.parentElement.querySelectorAll(':scope > .reveal')];
+    e.target.style.transitionDelay = Math.max(0, sibs.indexOf(e.target)) * 80 + 'ms';
+    e.target.classList.add('in'); io.unobserve(e.target);
+  }
+}, { rootMargin: '0px 0px -8% 0px' });
+for (const el of document.querySelectorAll('.reveal')) still ? el.classList.add('in') : io.observe(el);
+
+// 帳簿照片隨捲動慢慢放大回原尺寸
+const ledger = document.querySelector('.intro .ledger img');
+if (!still && ledger) addEventListener('scroll', () => {
+  const r = ledger.getBoundingClientRect(), t = Math.min(1, Math.max(0, 1 - r.top / innerHeight));
+  ledger.style.transform = `scale(${1.12 - t * .12})`;
+}, { passive: true });
 </script>
 </body>
 </html>

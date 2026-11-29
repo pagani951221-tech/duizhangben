@@ -24,6 +24,7 @@
 | `index.html` | 給店家看的銷售頁，也是網站首頁，裡面的「看示範」會打開 `recon.html` |
 | `style-*.png`、`landing-preview.png` | 三種外觀風格和銷售頁的預覽圖 |
 | `og.png` | 連結貼到 LINE 或社群時顯示的預覽圖 |
+| `assets/` | 銷售頁用的照片（開放授權，已轉黑白），出處和授權記在 `assets/credits.json`，頁尾也有列出 |
 | `test.js` | 在 Node 裡執行自我檢查，GitHub 每次推送都會跑 |
 
 ## 怎麼用
