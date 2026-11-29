@@ -254,15 +254,49 @@
     .printonly{display:inline}
     .sheet{border:0;padding:0 0 12px}
   }
+
+  /* ===== 液態玻璃（使用者指定）：只用在浮在內容上的上方工具列和手機底部分頁列 =====
+     半透明加模糊和飽和度，讓底下捲過的表格和色塊透上來；上緣高光和內側亮邊做出玻璃的厚度。
+     Chromium 另外加一層位移濾鏡，邊緣會微微折射。 */
+  .glass{isolation:isolate;
+    -webkit-backdrop-filter:blur(16px) saturate(185%) brightness(1.05);backdrop-filter:blur(16px) saturate(185%) brightness(1.05);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,255,255,.28),0 12px 30px -16px rgba(20,8,6,.45)}
+  .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+    background:radial-gradient(120% 80% at 25% -20%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),radial-gradient(70% 60% at 100% 130%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%)}
+  .refract .glass{-webkit-backdrop-filter:url(#lg) blur(14px) saturate(185%) brightness(1.05);backdrop-filter:url(#lg) blur(14px) saturate(185%) brightness(1.05)}
+  .bar.glass{position:sticky;top:8px;z-index:10;margin:8px clamp(8px,1.6vw,20px) 0;border:0;border-radius:18px;
+    background:color-mix(in srgb,var(--paper) 50%,transparent)}
+  [data-mode=dark] .glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1),0 12px 30px -16px rgba(0,0,0,.7)}
+  [data-mode=dark] .glass::before{opacity:.35}
+  @media (max-width:760px){
+    body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    .bar.glass{top:6px;margin:6px 6px 0;border-radius:16px}
+    .spine nav.glass{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));border:0;border-radius:22px;padding:4px;
+      background:color-mix(in srgb,var(--spine) 58%,transparent)}
+    .spine nav.glass button{border-radius:18px;min-height:52px}
+    .spine nav.glass button[aria-current],[data-theme] .spine nav.glass button[aria-current]{box-shadow:none;background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink)}
+  }
+  @media (prefers-reduced-transparency:reduce){
+    .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    .bar.glass{background:var(--paper)}
+    .spine nav.glass{background:var(--spine)}
+  }
 </style>
 <script src="xlsx.full.min.js"></script>
 <script>window.XLSX || document.write('<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>')</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="lg" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="2" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 <div class="app">
   <aside class="spine">
     <div class="brand">對帳本</div>
-    <nav id="nav" aria-label="主選單">
+    <nav id="nav" class="glass" aria-label="主選單">
       <button data-act="go" data-v="home">總覽</button>
       <button data-act="go" data-v="recon">對帳</button>
       <button data-act="go" data-v="month">月報</button>
@@ -273,7 +307,7 @@
     <p class="spine-note">資料只存在這台電腦，不會上傳。</p>
   </aside>
   <div class="page">
-    <header class="bar">
+    <header class="bar glass">
       <div class="row"><label class="sr" for="shopSel">賣場</label><select id="shopSel" class="shop"></select><span class="mute small" id="fresh"></span></div>
       <div class="row">
         <label class="sr" for="period">期間</label><select id="period"></select>
@@ -1171,6 +1205,7 @@ function selfTest() {
 }
 
 load(); refresh();
+if (window.chrome) document.documentElement.classList.add('refract'); // 只有 Chromium 能把 SVG 濾鏡用在背景模糊上
 if (location.hash.startsWith('#demo')) { if (!ROWS.length) ACT.sample(); const v = location.hash.slice(6); if (VIEWS[v]) { UI.view = v; render(); } }
 if (location.hash === '#test') { const f = selfTest(); banner(f.length ? '自我檢查失敗：' + f.join('；') : '自我檢查通過', f.length ? 'bad' : ''); }
 </script>
