@@ -58,14 +58,14 @@ img{display:block;max-width:100%;height:auto}
 .link-line:hover{text-underline-offset:11px}
 
 /* ===== 第一屏：二乘二的版面 ===== */
-.board{display:grid;gap:8px;padding:8px;min-height:100svh;grid-template-rows:60px 1fr 1fr;grid-template-columns:1fr 1fr}
+.board{display:grid;gap:8px;padding:8px;margin-top:-84px;padding-top:84px;min-height:100svh;grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr}
 .board > *{min-width:0}
-.top{grid-column:1/-1;display:grid;grid-template-columns:60px 1fr auto;gap:8px}
-.mark{background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:26px;font-weight:900;text-decoration:none}
-.nav{background:var(--surface);display:flex;align-items:center;padding-left:calc(50% - 68px);gap:28px}
+.top{position:sticky;top:10px;z-index:20;margin:10px 10px 0;display:grid;grid-template-columns:56px 1fr auto;gap:6px;padding:6px;border-radius:22px}
+.mark{background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:24px;font-weight:900;text-decoration:none;border-radius:16px;min-height:52px}
+.nav{display:flex;align-items:center;justify-content:center;gap:28px}
 .nav a{text-decoration:none;font-weight:600;padding:8px 0;transition:color .15s}
 .nav a:hover{color:var(--red)}
-.top .btn{min-height:60px;background:var(--ink);color:var(--bg)}
+.top .btn{min-height:52px;border-radius:16px;background:var(--ink);color:var(--bg)}
 .top .btn:hover{background:var(--red)}
 .name{background:var(--bg);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
 .name h1{font-size:var(--step-display);font-weight:600;letter-spacing:-.05em;line-height:.9}
@@ -77,8 +77,6 @@ img{display:block;max-width:100%;height:auto}
 .say{padding:24px;font-size:var(--step-lead);line-height:1.35;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 .say.dark{background:var(--ink);color:var(--bg)}
 .say.red{background:var(--red);color:var(--red-ink)}
-.say .btn{align-self:flex-start;background:var(--bg);color:var(--ink)}
-.say .btn:hover{background:#fff}
 
 /* 產品畫面片段（data-ui）：用產品自己的介面當圖片 */
 .app{position:absolute;inset:0;padding:28px 28px 0;color:var(--night-ink);font-size:15px;line-height:1.5}
@@ -180,13 +178,10 @@ section{position:relative}
 .plan h2{font-size:clamp(40px,5vw,80px);font-weight:400}
 .plan .who{font-size:20px;line-height:1.45;max-width:26ch;margin-top:18px}
 .plan .incl{max-width:36ch;margin-top:28px;font-size:17px;line-height:1.55}
+.say .btn{align-self:flex-start}
 .plan .foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .plan .amt{font-family:"Boska",serif;font-size:clamp(72px,10vw,170px);line-height:.85;letter-spacing:-.03em;font-weight:400}
 .plan .amt small{font-family:var(--face);font-size:18px;letter-spacing:0;margin-left:10px}
-.plan.free .btn{background:var(--bg);color:var(--ink)}
-.plan.free .btn:hover{background:#fff}
-.plan.help .btn{background:var(--ink);color:var(--bg)}
-.plan.help .btn:hover{background:var(--maroon)}
 
 /* ===== 6. 常見問題：讀的文字 ===== */
 .faq{display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px}
@@ -215,6 +210,32 @@ footer .meta{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px;font-size:1
 footer .credits{max-width:60ch}
 footer .meta .r{text-align:right}
 
+
+/* ===== 液態玻璃（使用者指定的效果，只用在會浮在內容上的導覽條和色塊上的按鈕） ===== */
+.glass{position:relative;isolation:isolate;
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.06);backdrop-filter:blur(14px) saturate(190%) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.32),
+    0 10px 30px -12px rgba(31,12,11,.45)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 70% at 30% -10%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
+             radial-gradient(80% 60% at 100% 120%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%)}
+.refract .glass{-webkit-backdrop-filter:url(#lg) blur(12px) saturate(190%) brightness(1.06);backdrop-filter:url(#lg) blur(12px) saturate(190%) brightness(1.06)}
+.top.glass{position:sticky;background:rgba(226,220,207,.42);transition:background .35s var(--ease)}
+/* 玻璃底下是深色區塊時，改成深色玻璃和淺色字，字才看得清楚 */
+.top.glass.on-dark{background:rgba(31,12,11,.38)}
+.top.glass.on-dark .nav a{color:#f3efe9}
+.top.glass.on-dark .nav a:hover{color:#ff8a80}
+.top.glass.on-dark .mark,.top.glass.on-dark .btn{background:#f3efe9;color:var(--ink)}
+.glass-btn{border-radius:999px;color:#fff;font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,.18);transition:transform .25s var(--ease),background .25s}
+.glass-btn:hover{background:rgba(255,255,255,.28);transform:translateY(-1px) scale(1.03)}
+.glass-btn:active{transform:scale(.97)}
+.plan.help .glass-btn{color:var(--mustard-ink);text-shadow:none;background:rgba(255,255,255,.3)}
+@media (prefers-reduced-transparency:reduce){
+  .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
+  .glass-btn{color:var(--ink);text-shadow:none}
+}
+
 /* ===== 動態：只用 transform 和 opacity，減少動態時全部停用 ===== */
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .reveal.in{opacity:1;transform:none}
@@ -236,9 +257,10 @@ footer .meta .r{text-align:right}
 @media (max-width:820px){
   :root{--m:20px}
   .board{gap:6px;padding:6px;grid-template-columns:1fr;grid-template-rows:auto}
-  .top{grid-template-columns:56px 1fr;grid-template-rows:56px}
+  .top{grid-template-columns:52px 1fr;margin:8px 8px 0;top:8px;border-radius:20px}
+  .board{margin-top:-76px;padding-top:76px}
   .top .nav{display:none}
-  .top .btn{min-height:56px}
+  .top .btn,.mark{min-height:48px}
   .name{min-height:30svh}
   .name h1{font-size:22vw}
   .tile-ui{min-height:410px}
@@ -297,22 +319,29 @@ footer .meta .r{text-align:right}
 </style>
 </head>
 <body class="no-js">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="lg" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="2" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
-<header class="board" id="top">
-  <div class="top">
+<div class="top glass">
     <a class="mark" href="#top" aria-label="對帳本，回到頁首">帳</a>
     <nav class="nav" aria-label="頁面導覽">
       <a href="#how">怎麼用</a><a href="#board">看看結果</a><a href="#price">費用</a><a href="#faq">問題</a>
     </nav>
-    <a class="btn" href="recon.html">免費開始用</a>
-  </div>
+    <a class="btn go" href="recon.html">免費開始用</a>
+</div>
+<header class="board" id="top">
 
   <div class="name">
     <h1>對帳本</h1>
     <p class="what">給蝦皮賣家的免費對帳工具：比對訂單和撥款，抓出沒入帳、被少撥的訂單。</p>
   </div>
 
-  <figure class="tile-ui shutter" aria-label="對帳本的總覽畫面，示範資料">
+  <figure class="tile-ui shutter" data-dark aria-label="對帳本的總覽畫面，示範資料">
     <div class="app" data-ui>
       <div class="seal" aria-hidden="true">還沒入帳<b class="num">$2,012</b></div>
       <div class="lab">這一季的應收款，共 68 張訂單</div>
@@ -334,7 +363,7 @@ footer .meta .r{text-align:right}
     <p class="say dark">把訂單報表和進帳報表拖進來，沒入帳、被少撥的訂單會一張一張被標出來。</p>
     <div class="say red">
       <p>免費，不用註冊，報表不離開你的電腦。</p>
-      <a class="btn" href="recon.html#demo">先看示範</a>
+      <a class="btn glass glass-btn" href="recon.html#demo">先看示範</a>
     </div>
   </div>
 </header>
@@ -368,7 +397,7 @@ footer .meta .r{text-align:right}
     </div>
   </section>
 
-  <section class="departures" id="board" aria-labelledby="board-t">
+  <section class="departures" data-dark id="board" aria-labelledby="board-t">
     <div class="head">
       <h2 id="board-t" class="reveal">每張訂單都有判定</h2>
       <p class="reveal">這是示範資料裡的九張訂單。點任何一張，看它為什麼被這樣標記。</p>
@@ -425,13 +454,13 @@ footer .meta .r{text-align:right}
       <h2 class="reveal">自己用</h2>
       <p class="who reveal">給想自己每個月對一次帳的賣家。</p>
       <p class="incl reveal">全部功能都能用：自動判定、試算手續費公式、月報、商品毛利、好幾間賣場。不用註冊，打開就能用，報表只在你的瀏覽器處理。</p>
-      <div class="foot"><p class="amt num">NT$0</p><a class="btn" href="recon.html">免費開始用</a></div>
+      <div class="foot"><p class="amt num">NT$0</p><a class="btn glass glass-btn" href="recon.html">免費開始用</a></div>
     </div>
     <div class="plan help">
       <h2 class="reveal">有人陪你做</h2>
       <p class="who reveal">給想要有人帶著做第一次的賣家。</p>
       <p class="incl reveal">用你的真實報表把欄位和公式對好，陪你對完一個月的帳，教你之後自己做。之後每月 NT$300：報表格式變了幫你調整，有問題直接問。不確定需不需要，可以先免費對一個月。</p>
-      <div class="foot"><p class="amt num">1,500<small>元，一次</small></p><a class="btn" data-contact href="#contact">用 LINE 找我</a></div>
+      <div class="foot"><p class="amt num">1,500<small>元，一次</small></p><a class="btn glass glass-btn" data-contact href="#contact">用 LINE 找我</a></div>
     </div>
   </section>
 
@@ -456,7 +485,7 @@ footer .meta .r{text-align:right}
     <img class="reveal" src="assets/scooters.jpg" width="1400" height="1050" alt="台北街邊停成一排的機車和招牌" loading="lazy">
     <img class="reveal" src="assets/store.jpg" width="1200" height="1200" alt="台北街頭夜裡的便利商店" loading="lazy">
   </div>
-  <section class="close" id="contact" aria-labelledby="close-t">
+  <section class="close" data-dark id="contact" aria-labelledby="close-t">
     <div>
       <h2 id="close-t">拿你上個月的報表，<a class="link-line" href="recon.html">自己對一次</a>，看看有沒有漏掉的錢。</h2>
       <p class="small">不用先付錢，也不用準備什麼。想要有人陪你做第一次，用 LINE 找我。</p>
@@ -486,6 +515,8 @@ for (const a of document.querySelectorAll('[data-contact]')) {
   else a.textContent += '（還沒填連結）';
 }
 document.body.classList.remove('no-js');
+// 只有 Chromium 支援把 SVG 濾鏡用在背景模糊上，才加上折射；其他瀏覽器用一般的毛玻璃
+if (window.chrome) document.body.classList.add('refract');
 
 // 訂單看板：點一張打開，其他的收起來
 const rows = [...document.querySelectorAll('.rows button.row')];
@@ -512,6 +543,11 @@ const io = new IntersectionObserver(es => {
   }
 }, { rootMargin: '0px 0px -8% 0px' });
 for (const el of document.querySelectorAll('.reveal')) still ? el.classList.add('in') : io.observe(el);
+
+// 導覽條：看它正下方是不是深色區塊
+const bar = document.querySelector('.top'), darks = [...document.querySelectorAll('[data-dark]')];
+const tint = () => { const y = bar.getBoundingClientRect().bottom - 8; bar.classList.toggle('on-dark', darks.some(d => { const r = d.getBoundingClientRect(); return r.top < y && r.bottom > y && r.left < innerWidth / 2 && r.right > innerWidth / 2; })); };
+addEventListener('scroll', tint, { passive: true }); addEventListener('resize', tint); tint();
 
 // 帳簿照片隨捲動慢慢放大回原尺寸
 const ledger = document.querySelector('.intro .ledger img');
