@@ -6,7 +6,7 @@
 <title>對帳本</title>
 <meta name="description" content="把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張金額對不上。資料只存在你的瀏覽器。">
 <!-- 這條規則讓瀏覽器擋掉這個頁面的所有對外連線（connect-src 'none'），報表內容不可能被傳出去 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="對帳本">
 <meta property="og:description" content="把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張金額對不上。">
@@ -14,7 +14,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='21' r='3' fill='%23ff8a80'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=boska@400,500&display=swap" rel="stylesheet">
 <style>
   /* 設計語言：傳統帳簿。淡綠帳紙、藍色橫線、金額欄的紅色雙線、朱紅印章。 */
   :root{color-scheme:light;
@@ -159,6 +160,22 @@
       --red:#ff8a80;--green:#4fd08f;--amber:#f2c35c;--spine:#12141a;--on-spine:#e8eaee}
   [data-theme=vivid][data-mode=dark]{--paper:#0f0d1f;--sheet:#18152e;--soft:#231f42;--ink:#ecebf8;--mute:#a5a1c4;--rule:#2f2a52;--blue:#a394ff;--on-blue:#120e2b;
       --red:#ff7aa8;--on-red:#2a0a17;--green:#56d69b;--amber:#f5c56b;--spine:#0a0817;--on-spine:#e6e3ff}
+
+  /* ===== 印刷：和銷售頁同一套骨白紙、深褐墨、郵政紅 ===== */
+  [data-theme=report]{--paper:#e2dccf;--sheet:#f1ede5;--soft:#d7d0c1;--ink:#2a1110;--mute:#5c463f;--rule:#cdbfae;
+    --blue:#3f6276;--on-blue:#fff;--red:#c0141f;--green:#2b6a42;--amber:#7f5200;--spine:#2a1110;--on-spine:#ece6dd;--on-red:#fff;
+    --serif:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--r:0;--rb:0}
+  [data-theme=report][data-mode=dark]{--paper:#170d0c;--sheet:#211312;--soft:#2c1a18;--ink:#ece6dd;--mute:#b6a49c;--rule:#3d2925;
+    --blue:#9cc0d4;--on-blue:#10202a;--red:#ff6b5f;--green:#62c98c;--amber:#f0c060;--spine:#0f0807;--on-spine:#ece6dd;--on-red:#2a0d08}
+  [data-theme=report] body{font-size:16px;font-variant-numeric:lining-nums} /* Boska 預設是高低不齊的舊式數字，日期和金額要等高才好讀 */
+  [data-theme=report] :is(.ledger,.facts,.hero,#drawer,.chips){font-variant-numeric:lining-nums tabular-nums}
+  [data-theme=report] .spine nav button[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
+  [data-theme=report] .strip{border:0}
+  [data-theme=report] .seg-ok{background:#2f7a4e}
+  [data-theme=report] .seg-wait{background:#e0a912}
+  [data-theme=report] .seg-late{background:#dc1928}
+  [data-theme=report] .seg-diff{background:#952625}
+  [data-theme=report] .legend i{border:0}
   :is([data-theme=clean],[data-theme=vivid]){--serif:var(--sans);--r:14px;--rb:9px}
   :is([data-theme=clean],[data-theme=vivid]) :is(h1,h2,.bar .shop){font-weight:900}
   :is([data-theme=clean],[data-theme=vivid]) .hero .big{letter-spacing:-.02em}
@@ -209,6 +226,7 @@
     .spine nav button,:is([data-theme=clean],[data-theme=vivid]) .spine nav button{position:relative;border-radius:0;padding:0;min-height:56px;text-align:center;font-size:14px}
     .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--red)}
     [data-theme=clean] .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--blue)}
+    [data-theme=report] .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--red)}
     #nav button[data-n]:not([data-n=""])::after{position:absolute;top:4px;right:2px;margin:0;font-size:11px;padding:0 5px}
     .bar-cell{display:none}
     svg.chart text{font-size:30px}
@@ -569,7 +587,7 @@ const signed = n => (n > 0 ? '+' : '') + money(n);
 const STORE = 'recon-ledger-v1', SHOPS = 'recon-shops-v1', shopKey = id => `${STORE}:${id}`;
 const UI = { view: 'home', period: '', filter: 'all', q: '', limit: 100, sort: { k: '', dir: 1 }, intro: true };
 let DB = blank(), ROWS = [], MONTHS = [], staged = [], UNDO = null;
-let SH = { cur: 's1', ids: ['s1'], names: {}, theme: 'clean', mode: 'light' }; // 賣場清單和整個程式共用的設定
+let SH = { cur: 's1', ids: ['s1'], names: {}, theme: 'report', mode: 'light', v: 2 }; // 賣場清單和整個程式共用的設定
 
 function banner(msg, cls = '', undo = false) {
   const b = $('#banner'); b.textContent = msg; b.className = cls;
@@ -587,6 +605,7 @@ function load() {
   try {
     const idx = JSON.parse(localStorage.getItem(SHOPS) || 'null'), old = localStorage.getItem(STORE);
     if (idx && idx.ids && idx.ids.length) SH = { ...SH, ...idx };
+    if (idx && (idx.v || 1) < 2) { SH.theme = 'report'; SH.v = 2; } // 2026-11 改版：預設外觀換成和銷售頁一樣的「印刷」
     else if (old) { localStorage.setItem(shopKey('s1'), old); localStorage.removeItem(STORE); } // 舊版只有一個賣場，搬進新結構
   } catch {}
   DB = readShop(SH.cur);
@@ -619,7 +638,7 @@ function refresh() {
   if (!months.includes(UI.period)) UI.period = '';
   $('#period').innerHTML = '<option value="">全部期間</option>' + months.map(m => `<option${m === UI.period ? ' selected' : ''}>${m}</option>`).join('');
   const qs = new URLSearchParams(location.search), mode = qs.get('mode') || SH.mode || 'light';
-  document.documentElement.dataset.theme = qs.get('theme') || SH.theme || 'clean';
+  document.documentElement.dataset.theme = qs.get('theme') || SH.theme || 'report';
   // 預設固定淺色，不跟著系統變深色；使用者可以在設定裡改成深色或跟隨系統
   document.documentElement.dataset.mode = mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
   $('#shopSel').innerHTML = SH.ids.map(id => `<option value="${id}"${id === SH.cur ? ' selected' : ''}>${esc(id === SH.cur ? DB.shop : SH.names[id] || '賣場')}</option>`).join('')
@@ -797,7 +816,7 @@ const VIEWS = {
         <label class="field">金額容許誤差（元）<input type="number" min="0" data-set="tol" value="${DB.tol}"></label>
         <label class="field">幾天沒入帳算逾期<input type="number" min="1" data-set="lateDays" value="${DB.lateDays}"></label>
         <label class="field">視為取消的訂單狀態（用 | 分隔）<input type="text" data-set="cancelRe" value="${esc(DB.cancelRe)}"></label>
-        <label class="field">外觀風格<select data-set="theme">${[['ledger', '帳本'], ['clean', '清爽'], ['vivid', '活力']].map(([v, l]) => `<option value="${v}"${v === (SH.theme || 'clean') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="field">外觀風格<select data-set="theme">${[['report', '印刷'], ['ledger', '帳本'], ['clean', '清爽'], ['vivid', '活力']].map(([v, l]) => `<option value="${v}"${v === (SH.theme || 'report') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field">明暗<select data-set="mode">${[['light', '淺色'], ['dark', '深色'], ['auto', '跟著系統']].map(([v, l]) => `<option value="${v}"${v === (SH.mode || 'light') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       </div></div>
       <div class="sheet"><h2 class="head">賣場</h2>
