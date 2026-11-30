@@ -238,8 +238,9 @@
     .ledger.cards tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px 20px;padding:12px 2px;border-bottom:1px solid var(--rule)}
     .ledger.cards td{border:0;padding:0;white-space:normal}
     .ledger.cards td:nth-child(2){justify-self:end;margin-bottom:4px}
-    .ledger.cards td[data-l]{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-    .ledger.cards td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px}
+    .ledger.cards td[data-l]{display:flex;justify-content:space-between;gap:8px;font-size:17px;font-weight:500;color:var(--ink)} /* 手機上數字要一眼看清楚 */
+    .ledger.cards td:first-child .idlink{font-size:17px;font-weight:500}
+    .ledger.cards td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:400}
     .ledger.cards td[data-l]:empty{display:none}
     .ledger.cards td.n1{border:0}
     .ledger.cards tbody tr:hover td{background:none}
