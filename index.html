@@ -5,7 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>對帳本：平台撥款，每一筆都對過了嗎？</title>
 <meta name="description" content="免費的對帳工具。把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張被少撥。資料只存在你的電腦。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; form-action 'none'; base-uri 'none'">
+<!-- Google Analytics 4（和嘿皮唱歌同一個帳號，報表裡用網域分開看）。只在正式網址記錄，本機測試不算。
+     只用在這個銷售頁；對帳本程式本身禁止一切對外連線，不做任何統計。
+     記錄的點擊：免費開始用 / 先看示範（select_content），用 LINE 找我（generate_lead） -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-55DN4WF7CJ"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+if(location.hostname==='pagani951221-tech.github.io'){gtag('js',new Date());gtag('config','G-55DN4WF7CJ',{content_group:'對帳本'});}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+  var t=(a.textContent||'').trim().slice(0,40);
+  if(/line\.me\//.test(a.href))gtag('event','generate_lead',{method:'line',link_text:t,product:'對帳本'});
+  else if(/recon\.html/.test(a.href))gtag('event','select_content',{content_type:/#demo/.test(a.href)?'demo':'start',link_text:t,product:'對帳本'});
+});
+</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pagani951221-tech.github.io/duizhangben/">
 <meta property="og:title" content="對帳本：平台撥款，每一筆都對過了嗎？">
@@ -502,7 +516,7 @@ footer .meta .r{text-align:right}
   <a class="contact" data-contact href="#contact">LINE 找子安</a>
   <div class="meta">
     <p><a href="recon.html">打開對帳本</a>　<a href="recon.html#demo">看示範</a>　<a href="https://github.com/pagani951221-tech/duizhangben">原始碼</a></p>
-    <p class="credits">照片：<a href="https://collections.museumsvictoria.com.au/items/2030196">Ledger, Kodak Archive, Accounts Payable 1919–1928</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，Museums Victoria；<a href="https://commons.wikimedia.org/w/index.php?curid=107274996">Traditional Chinese abacus</a>，Jccsvq，<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=32735531">FamilyMart and Another Convenience Store</a>，16nickw，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>；<a href="https://commons.wikimedia.org/wiki/File:TRA_Taipei_Station_(4)_iBox_20190615.jpg">TRA Taipei Station (4) iBox</a>，Solomon203，<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=201646402">Small Cardboard Moving Box Taped Closed</a>，HireAHelper，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>；<a href="https://wordpress.org/photos/photo/999675715d/">A row of mopeds parked along a street curb in Taipei</a>，Jonathan Desrosiers，<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>。照片皆轉為黑白。對帳本是獨立開發的工具，和任何電商平台沒有合作或隸屬關係。</p>
+    <p class="credits">照片：<a href="https://collections.museumsvictoria.com.au/items/2030196">Ledger, Kodak Archive, Accounts Payable 1919–1928</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，Museums Victoria；<a href="https://commons.wikimedia.org/w/index.php?curid=107274996">Traditional Chinese abacus</a>，Jccsvq，<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=32735531">FamilyMart and Another Convenience Store</a>，16nickw，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>；<a href="https://commons.wikimedia.org/wiki/File:TRA_Taipei_Station_(4)_iBox_20190615.jpg">TRA Taipei Station (4) iBox</a>，Solomon203，<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>；<a href="https://commons.wikimedia.org/w/index.php?curid=201646402">Small Cardboard Moving Box Taped Closed</a>，HireAHelper，<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>；<a href="https://wordpress.org/photos/photo/999675715d/">A row of mopeds parked along a street curb in Taipei</a>，Jonathan Desrosiers，<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>。照片皆轉為黑白。這個介紹頁用 Google Analytics 統計造訪人數；對帳本程式本身不做任何統計。對帳本是獨立開發的工具，和任何電商平台沒有合作或隸屬關係。</p>
     <p class="r">台中，2026</p>
   </div>
 </footer>
