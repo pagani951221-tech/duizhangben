@@ -783,11 +783,11 @@ const ledger = (rows, sortable) => `<div class="scroll"><table class="ledger car
 
 function monthChart(list) {
   const W = 720, H = 170, left = 8, max = Math.max(1, ...list.map(x => Math.max(x[1].due, x[1].got))), bw = (W - left) / list.length, w = Math.min(36, bw * 0.36);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H + 26}" role="img" aria-label="每月應收和已入帳的長條圖">${list.map(([m, s], i) => {
+  return `<svg class="chart" viewBox="0 0 ${W} ${H + 48}" role="img" aria-label="每月應收和已入帳的長條圖">${list.map(([m, s], i) => {
     const x = left + i * bw, h1 = s.due / max * (H - 4), h2 = Math.max(0, s.got) / max * (H - 4);
     return `<rect class="c-due" x="${x + 1}" y="${H - h1}" width="${w}" height="${h1}"><title>${m} 應收 ${money(s.due)}</title></rect>
       <rect class="c-got" x="${x + w + 4}" y="${H - h2}" width="${w}" height="${h2}"><title>${m} 已入帳 ${money(s.got)}</title></rect>
-      <text x="${x + w + 2}" y="${H + 20}" text-anchor="middle">${+m.slice(5)}月</text>`;
+      <text x="${x + w + 2}" y="${H + 18}" dominant-baseline="hanging" text-anchor="middle">${+m.slice(5)}月</text>`;
   }).join('')}<line x1="0" x2="${W}" y1="${H}" y2="${H}"/></svg>`;
 }
 
