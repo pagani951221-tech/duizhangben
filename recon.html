@@ -370,6 +370,18 @@ const KEYS = {
   paid: ['撥款金額', '進帳金額', '入帳金額', '實收金額', '調整金額', '金額'],
   pdate: ['撥款完成', '撥款日期', '撥款時間', '進帳日期', '入帳日期', '日期'],
 };
+// 一般對帳（請款單、發票對銀行存摺或對方的付款紀錄）用的表頭關鍵字
+const KEYS_G = {
+  id: ['單號', '發票號碼', '發票號', '請款單', '編號', '憑證', '單據', 'invoice', 'no.'],
+  date: ['開立日期', '請款日期', '帳單日期', '交易日期', '日期', '時間', 'date'],
+  status: ['狀態', 'status'],
+  total: ['應收金額', '請款金額', '應收', '金額', 'amount'],
+  product: ['摘要', '說明', '項目', '客戶', '對象', '品名'],
+  qty: ['數量'],
+  paid: ['實收金額', '收款金額', '入帳金額', '存入金額', '存入', '收入', '實收', '金額', 'amount'],
+  pdate: ['收款日期', '入帳日期', '交易日期', '日期', '時間', 'date'],
+};
+const keysOf = use => use === 'general' ? KEYS_G : KEYS;
 const FEE_KEYS = ['手續費', '服務費', '處理費'];
 const FIELDS = {
   order: [['id', '訂單編號'], ['date', '訂單日期'], ['status', '訂單狀態'], ['total', '訂單金額'], ['product', '商品名稱'], ['qty', '數量']],
@@ -379,7 +391,9 @@ const KIND = { order: '訂單報表', payout: '進帳報表', skip: '略過不�
 
 const guess = (headers, keys) => { for (const k of keys) { const h = headers.find(h => h.toLowerCase().includes(k)); if (h) return h; } return ''; };
 
-function classify(headers) {
+function classify(headers, use) {
+  // 一般對帳的表多半沒有共同的單號，用金額欄位的名稱分辨哪張是收款明細
+  if (use === 'general') return guess(headers, ['實收', '收款', '存入', '入帳', '撥款', '收入', '支出', '提出']) ? 'payout' : guess(headers, KEYS_G.total) ? 'order' : 'skip';
   if (!guess(headers, KEYS.id)) return 'skip';
   if (guess(headers, KEYS.paid.slice(0, 5))) return 'payout';
   if (guess(headers, KEYS.status) || guess(headers, KEYS.product)) return 'order';
@@ -398,10 +412,10 @@ function toTable(rows) {
   return { headers: headers.filter(Boolean), data };
 }
 
-function defaults(headers, kind, saved = {}) {
+function defaults(headers, kind, saved = {}, use) {
   if (kind === 'skip') return {};
-  const m = {};
-  for (const [f] of FIELDS[kind]) m[f] = headers.includes(saved[f]) ? saved[f] : guess(headers, KEYS[f]);
+  const m = {}, K = keysOf(use);
+  for (const [f] of FIELDS[kind]) m[f] = headers.includes(saved[f]) ? saved[f] : guess(headers, K[f]);
   if (kind === 'order') {
     const kept = (saved.fees || []).filter(h => headers.includes(h));
     // 蝦皮有「金流與系統處理費率」這種費率欄，數字是百分比不是金額，不能當扣項
@@ -410,13 +424,22 @@ function defaults(headers, kind, saved = {}) {
   }
   return m;
 }
-const stage = (t, db) => { const kind = classify(t.headers); return { ...t, kind, map: defaults(t.headers, kind, db.map[kind]) }; };
-const usable = st => st.kind !== 'skip' && st.map.id && (st.kind === 'order' || st.map.paid);
+const stage = (t, db) => { const kind = classify(t.headers, db.use); return { ...t, use: db.use, kind, map: defaults(t.headers, kind, db.map[kind], db.use) }; };
+// 一般對帳可以不選單號：帳目自動編號，收款改用金額和日期配對
+const usable = st => st.kind !== 'skip' && (st.map.id || st.use === 'general') && (st.kind === 'order' ? st.map.id || st.map.total : st.map.paid);
+const TOTAL_ROW = /^(小計|合計|總計|本頁合計)$/;
+const isTotalRow = r => Object.values(r).some(c => TOTAL_ROW.test(String(c).trim()));
 
 function normOrders(data, m) {
-  const out = new Map();
+  const out = new Map(), seen = new Map();
   for (const r of data) {
-    const id = String(r[m.id] ?? '').trim();
+    let id = String(r[m.id] ?? '').trim();
+    if (!m.id) { // 沒有單號：一列一筆，用日期和金額當編號
+      // shortcut: 同一天同金額的第二筆加上「・2」；兩份不同的清單有完全一樣的日期和金額時會被當成同一筆，需要時改成用檔名區分
+      if (isTotalRow(r) || !num(r[m.total])) continue;
+      const base = `${isoDate(r[m.date]) || '無日期'}・${num(r[m.total])}`, n = (seen.get(base) || 0) + 1;
+      seen.set(base, n); id = n > 1 ? `${base}・${n}` : base;
+    }
     if (!id) continue;
     let o = out.get(id);
     // shortcut: 訂單層級的金額在每個商品列都重複（蝦皮格式），只取第一列；金額是逐列商品價的平台要改成加總
@@ -429,16 +452,16 @@ function normOrders(data, m) {
   return [...out.values()];
 }
 // 報表底部常有「小計」「合計」列，訂單編號欄放的是這幾個字，不是訂單
-const normPayouts = (data, m) => data.map(r => ({ id: String(r[m.id] ?? '').trim(), date: isoDate(r[m.pdate]), amt: num(r[m.paid]) })).filter(p => p.id && p.amt && !/^(小計|合計|總計)$/.test(p.id));
+// 沒有單號的收款（例如銀行存摺）只留存入的錢：負數多半是提款或轉出，不是收款
+const normPayouts = (data, m) => data.filter(r => !isTotalRow(r)).map(r => ({ id: String(r[m.id] ?? '').trim(), date: isoDate(r[m.pdate]), amt: num(r[m.paid]) }))
+  .filter(p => p.id ? p.amt : !m.id && p.amt > 0);
+// 入帳紀錄的鍵：同一張表裡完全相同的第二筆加上序號，才不會被當成重複
+const payKeys = (list, sheet) => { const n = new Map(); return list.map(p => { const k = [p.id, p.date, p.amt, sheet].join('|'), c = (n.get(k) || 0) + 1; n.set(k, c); return c > 1 ? k + '|' + c : k; }); };
 
 function commit(db, st) {
   let added = 0, same = 0;
   if (st.kind === 'order') for (const o of normOrders(st.data, st.map)) { db.orders[o.id] ? same++ : added++; db.orders[o.id] = o; }
-  if (st.kind === 'payout') for (const p of normPayouts(st.data, st.map)) {
-    // shortcut: 用「訂單+日期+金額+工作表」判斷重複匯入；同單同日同額的兩筆入帳會被當成一筆
-    const k = [p.id, p.date, p.amt, st.sheet].join('|');
-    db.payouts[k] ? same++ : added++; db.payouts[k] = p;
-  }
+  if (st.kind === 'payout') { const ps = normPayouts(st.data, st.map), ks = payKeys(ps, st.sheet); ps.forEach((p, i) => { db.payouts[ks[i]] ? same++ : added++; db.payouts[ks[i]] = p; }); }
   db.map[st.kind] = st.map;
   db.imports.unshift({ name: st.file + (st.sheet ? ' › ' + st.sheet : ''), kind: st.kind, at: new Date().toISOString(), added, same });
   db.imports.length = Math.min(db.imports.length, 20);
@@ -451,24 +474,35 @@ const safeRe = s => { try { return new RegExp(s); } catch { return /取消|不�
 
 // 把訂單和入帳紀錄對起來，每張訂單給一個判定
 function reconcile(db, now = Date.now()) {
-  const paid = new Map(), pdate = new Map();
-  for (const p of Object.values(db.payouts)) {
-    paid.set(p.id, (paid.get(p.id) || 0) + p.amt);
-    if (p.date > (pdate.get(p.id) || '')) pdate.set(p.id, p.date);
+  const paid = new Map(), pdate = new Map(), pays = new Map(), loose = [], cancelRe = safeRe(db.cancelRe);
+  const credit = (id, p) => { paid.set(id, (paid.get(id) || 0) + p.amt); if (p.date > (pdate.get(id) || '')) pdate.set(id, p.date); pays.has(id) || pays.set(id, []); pays.get(id).push(p); };
+  for (const p of Object.values(db.payouts)) p.id ? credit(p.id, p) : loose.push(p);
+  const dueOf = o => cancelRe.test(o.status) ? 0 : o.total - o.fee + (o.plus || 0);
+  // 沒有單號的收款：找金額一樣（在容許誤差內）、還沒收到錢、日期最接近的帳目配對
+  if (loose.length) {
+    const open = Object.values(db.orders).filter(o => !paid.has(o.id) && !cancelRe.test(o.status)), unk = new Map();
+    const gap = (a, b) => a && b ? Math.abs(Date.parse(a) - Date.parse(b)) : 1e15;
+    for (const p of loose.sort((a, b) => a.date < b.date ? -1 : 1)) {
+      let best = null;
+      for (const o of open) if (!paid.has(o.id) && Math.abs(dueOf(o) - p.amt) <= db.tol && (!best || gap(p.date, o.date) < gap(p.date, best.date))) best = o;
+      if (best) { credit(best.id, p); continue; }
+      const base = `收款 ${p.date || '無日期'}・${p.amt}`, n = (unk.get(base) || 0) + 1;
+      unk.set(base, n); credit(n > 1 ? `${base}・${n}` : base, p);
+    }
   }
-  const hasPay = paid.size > 0, cancelRe = safeRe(db.cancelRe), rows = [];
+  const hasPay = paid.size > 0, rows = [];
   for (const o of Object.values(db.orders)) {
-    const cancelled = cancelRe.test(o.status), plus = o.plus || 0, due = cancelled ? 0 : o.total - o.fee + plus, got = paid.get(o.id);
+    const cancelled = cancelRe.test(o.status), plus = o.plus || 0, due = dueOf(o), got = paid.get(o.id);
     let verdict;
     if (cancelled && !got) verdict = '已取消';
     else if (!hasPay) verdict = '未對帳';
     else if (got === undefined) verdict = o.date && (now - Date.parse(o.date)) / 864e5 > db.lateDays ? '逾期未入帳' : '未入帳';
     else verdict = Math.abs(got - due) <= db.tol ? '已入帳' : '金額不符';
-    rows.push({ ...o, plus, cancelled, due, got: got ?? null, diff: got === undefined ? null : got - due, paidDate: pdate.get(o.id) || '', verdict });
+    rows.push({ ...o, plus, cancelled, due, got: got ?? null, diff: got === undefined ? null : got - due, paidDate: pdate.get(o.id) || '', pays: pays.get(o.id) || [], verdict });
     paid.delete(o.id);
   }
   for (const [id, got] of paid) rows.push({ id, unknown: true, date: pdate.get(id) || '', status: '', total: 0, fee: 0, plus: 0, items: [], cancelled: false,
-                                           due: 0, got, diff: got, paidDate: pdate.get(id) || '', verdict: '查無訂單' });
+                                           due: 0, got, diff: got, paidDate: pdate.get(id) || '', pays: pays.get(id) || [], verdict: '查無訂單' });
   for (const r of rows) { r.raw = r.verdict; if (db.ack[r.id] && PROBLEM.has(r.verdict)) r.verdict = '已確認'; }
   return rows.sort((a, b) => RANK.indexOf(a.verdict) - RANK.indexOf(b.verdict) || (a.date < b.date ? 1 : -1));
 }
@@ -502,9 +536,11 @@ function diagnose(rows) {
 }
 
 // 給平台客服的訊息：列出逾期未入帳的訂單
-function csMessage(rows, lateDays) {
+function csMessage(rows, lateDays, use) {
   const late = rows.filter(r => r.verdict === '逾期未入帳');
   if (!late.length) return '';
+  if (use === 'general') return [`您好，以下 ${late.length} 筆款項已超過 ${lateDays} 天，我這邊還沒有收到，麻煩協助確認：`,
+    ...late.map(r => `${r.id}（${r.date}，${Math.round(r.due)} 元）`), `合計 ${Math.round(late.reduce((s, r) => s + r.due, 0))} 元。謝謝。`].join('\n');
   return [`您好，以下 ${late.length} 筆訂單成立已超過 ${lateDays} 天，仍未收到撥款，麻煩協助查詢：`,
     ...late.map(r => `${r.id}（${r.date}，應收 ${Math.round(r.due)} 元）`),
     `合計 ${Math.round(late.reduce((s, r) => s + r.due, 0))} 元。謝謝。`].join('\n');
@@ -538,6 +574,7 @@ function sanitize(d) {
     cost: Object.fromEntries(Object.entries(obj(s.cost)).map(([k, v]) => [k, +v || 0]).filter(x => x[1] > 0)),
     imports: (Array.isArray(s.imports) ? s.imports : []).slice(0, 20).map(i => { i = obj(i); return { name: String(i.name ?? ''), kind: i.kind === 'payout' ? 'payout' : 'order', at: String(i.at ?? '').slice(0, 24), added: +i.added || 0, same: +i.same || 0 }; }),
     demo: !!s.demo,
+    use: s.use === 'general' ? 'general' : 'shop',
   };
 }
 
@@ -586,12 +623,13 @@ function calibrate(data, m, paid, tol = 1) {
   return { total: best.total, fees: best.fees, adds: best.adds, hit: best.hit, before, n: P.length };
 }
 
-const blank = () => ({ shop: '我的賣場', tol: 1, lateDays: 14, cancelRe: '取消|不成立', map: {}, orders: {}, payouts: {}, ack: {}, notes: {}, cost: {}, imports: [], demo: false });
+const blank = () => ({ shop: '我的賣場', tol: 1, lateDays: 14, cancelRe: '取消|不成立', map: {}, orders: {}, payouts: {}, ack: {}, notes: {}, cost: {}, imports: [], demo: false, use: 'shop' });
 
 const prevMonth = m => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
 
 // 範例資料：72 張訂單，內含 4 張取消、4 張少撥、3 張逾期沒入帳、5 張剛成立、1 筆查無訂單的帳款調整
-function sampleTables(now = Date.now()) {
+function sampleTables(now = Date.now(), use) {
+  if (use === 'general') return sampleGeneral(now);
   let seed = 7;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const stamp = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -612,10 +650,37 @@ function sampleTables(now = Date.now()) {
   const t = (file, sheet, data) => ({ file, sheet, headers: Object.keys(data[0]), data });
   return [t('範例訂單.xlsx', '訂單', orders), t('範例進帳.xlsx', '進帳', pays), t('範例進帳.xlsx', '帳款調整', adj)];
 }
+// 一般對帳的範例：工作室的請款清單對銀行存摺。存摺沒有單號，靠金額和日期配對。
+// 30 筆請款：4 筆剛開立還沒收到、3 筆逾期、1 筆客戶扣了 30 元匯費（存摺上那筆對不到），另有 1 筆利息和兩筆提款
+function sampleGeneral(now) {
+  const day = n => isoDate(new Date(now - n * 864e5)), who = ['禾風設計', '小林咖啡', '青田診所', '日光書店', '山邊民宿', '安和牙醫'];
+  const bills = [], bank = [];
+  let bal = 85000;
+  for (let i = 0; i < 30; i++) {
+    const amt = 3000 + (i * 2731) % 9000 - (i * 2731) % 50, d = 3 + i * 2;
+    bills.push({ '單號': 'INV-' + String(2611 - i).padStart(4, '0'), '開立日期': day(d), '客戶': who[i % 6], '應收金額': amt });
+    if (i < 4 || i === 9 || i === 16 || i === 23) continue;
+    bank.push({ '交易日期': day(d - 4 - i % 5), '摘要': '跨行轉入 ' + who[i % 6], '支出': '', '存入': i === 12 ? amt - 30 : amt, '餘額': 0 });
+  }
+  bank.push({ '交易日期': day(20), '摘要': '利息', '支出': '', '存入': 12, '餘額': 0 }, { '交易日期': day(9), '摘要': '房租', '支出': 18000, '存入': '', '餘額': 0 },
+            { '交易日期': day(31), '摘要': '電話費', '支出': 1288, '存入': '', '餘額': 0 });
+  bank.sort((a, b) => a['交易日期'] < b['交易日期'] ? -1 : 1).forEach(r => { bal += (+r['存入'] || 0) - (+r['支出'] || 0); r['餘額'] = bal; });
+  bank.push({ '交易日期': '', '摘要': '本頁合計', '支出': 19288, '存入': bank.reduce((s, r) => s + (+r['存入'] || 0), 0), '餘額': '' });
+  const t = (file, sheet, data) => ({ file, sheet, headers: Object.keys(data[0]), data });
+  return [t('範例請款清單.xlsx', '請款', bills), t('範例銀行存摺.xlsx', '存摺明細', bank)];
+}
 
 // ================= 畫面 =================
 const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/[訂進查成營手平賣客撥商張]/g, c => `&#${c.charCodeAt(0)};`);
+// 一般對帳（不是電商訂單）時畫面上的用詞。長的詞排前面；「這張表」照舊
+const WORDS = { '訂單報表和進帳報表': '應收清單和收款明細', '訂單報表': '應收清單', '進帳報表': '收款明細', '訂單編號': '單號', '訂單日期': '日期', '訂單金額': '金額',
+  '訂單狀態': '狀態', '查無訂單': '清單上沒有', '訂單成立': '開立', '成立': '開立', '營業額': '帳面金額', '手續費等扣項': '扣項', '平台補貼等加項': '加項', '平台補貼': '補貼',
+  '賣家負擔的折扣': '折讓', '平台客服': '對方', '客服訊息': '催款訊息', '給客服': '給對方', '客服': '對方', '撥款': '收款', '賣場': '帳本', '商品名稱': '摘要',
+  '商品數': '明細', '商品': '摘要', '訂單': '帳目', '這張表': '這張表', '不成立': '不成立', '張': '筆' };
+const WORD_RE = new RegExp(Object.keys(WORDS).sort((a, b) => b.length - a.length).join('|'), 'g');
+const say = h => DB.use === 'general' ? String(h).replace(WORD_RE, w => WORDS[w]) : h;
+const general = () => DB.use === 'general';
 const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
 const signed = n => (n > 0 ? '+' : '') + money(n);
 const STORE = 'recon-ledger-v1', SHOPS = 'recon-shops-v1', shopKey = id => `${STORE}:${id}`;
@@ -623,8 +688,10 @@ const UI = { view: 'home', period: '', filter: 'all', q: '', limit: 100, sort: {
 let DB = blank(), ROWS = [], MONTHS = [], staged = [], UNDO = null;
 let SH = { cur: 's1', ids: ['s1'], names: {}, theme: 'report', mode: 'light', v: 2 }; // 賣場清單和整個程式共用的設定
 
+const setHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML').set;
+Object.defineProperty(Element.prototype, 'innerHTML', { ...Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'), set(h) { setHTML.call(this, say(h)); } });
 function banner(msg, cls = '', undo = false) {
-  const b = $('#banner'); b.textContent = msg; b.className = cls;
+  const b = $('#banner'); b.textContent = say(msg); b.className = cls;
   if (undo) b.insertAdjacentHTML('beforeend', ' <button class="quiet" data-act="undo">復原這次匯入</button>');
 }
 function readShop(id) {
@@ -644,9 +711,10 @@ function load() {
   } catch {}
   DB = readShop(SH.cur);
 }
-function openShop(id, name) {
+function openShop(id, name, use) {
   save(); SH.cur = id; DB = readShop(id); UNDO = null;
   if (name) DB.shop = name;
+  if (use) DB.use = use;
   Object.assign(UI, { view: 'home', period: '', filter: 'all', q: '', limit: 100, intro: true });
   save(); refresh(); banner('');
 }
@@ -681,6 +749,10 @@ function refresh() {
   const np = summarize(ROWS).problems, nb = $('#nav [data-v=recon]');
   nb.dataset.n = np || ''; nb.setAttribute('aria-label', np ? `對帳，${np} 筆要處理` : '對帳');
   $('#demoBar').hidden = !DB.demo;
+  $('#nav [data-v=prod]').hidden = general(); // 一般對帳沒有商品和成本
+  if (general() && UI.view === 'prod') UI.view = 'home';
+  $('#drawer').setAttribute('aria-label', say('訂單明細'));
+  $('label[for=shopSel]').textContent = say('賣場');
   render();
 }
 function render() {
@@ -697,12 +769,12 @@ function tableHead(sortable) {
     const on = sortable && UI.sort.k === k;
     return `<th class="${cls}"${on ? ` aria-sort="${UI.sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${sortable ? `<button class="th" data-act="sort" data-k="${k}">${label}</button>` : label}</th>`;
   };
-  return `<thead><tr><th>訂單編號</th><th>判定</th>${col('date', '訂單日期')}<th>狀態</th>${col('total', '訂單金額', 'n n1')}${col('fee', '扣項', 'n')}${col('due', '應收', 'n')}${col('got', '實收', 'n')}${col('diff', '差額', 'n')}</tr></thead>`;
+  return `<thead><tr><th>訂單編號</th><th>判定</th>${col('date', '訂單日期')}<th>${general() ? '摘要' : '狀態'}</th>${col('total', '訂單金額', 'n n1')}${col('fee', '扣項', 'n')}${col('due', '應收', 'n')}${col('got', '實收', 'n')}${col('diff', '差額', 'n')}</tr></thead>`;
 }
 // 判定放在第二欄：表格太寬要橫向捲動時，最重要的資訊不會被擠到看不到的地方。data-l 是窄畫面改成卡片時的欄位名稱
 function rowHtml(r) {
   return `<tr><td><button class="idlink" data-act="open" data-id="${esc(r.id)}">${esc(r.id)}</button>${DB.notes[r.id] ? ' <span class="mute small" title="有備註">✎</span>' : ''}</td>
-    <td>${stamp(r.verdict)}</td><td data-l="訂單日期">${esc(r.date)}</td><td data-l="狀態">${esc(r.status)}</td>
+    <td>${stamp(r.verdict)}</td><td data-l="訂單日期">${esc(r.date)}</td><td data-l="${general() ? '摘要' : '狀態'}">${esc(general() ? r.status || r.items.map(i => i[0]).join('、') : r.status)}</td>
     <td class="n n1" data-l="訂單金額">${r.unknown ? '' : money(r.total)}</td><td class="n" data-l="扣項">${r.unknown ? '' : money(r.fee)}</td><td class="n" data-l="應收">${r.unknown ? '' : money(r.due)}</td>
     <td class="n" data-l="實收">${r.got === null ? '' : money(r.got)}</td><td class="n ${r.diff && Math.abs(r.diff) > DB.tol ? 'red' : ''}" data-l="差額">${r.diff === null ? '' : signed(r.diff)}</td></tr>`;
 }
@@ -718,6 +790,14 @@ function monthChart(list) {
   }).join('')}<line x1="0" x2="${W}" y1="${H}" y2="${H}"/></svg>`;
 }
 
+const STEPS_G = `<ol class="steps">
+  <li><b>準備應收清單</b><span class="mute">請款單、發票或帳上的應收紀錄，Excel 或 CSV 都可以。要有金額，最好有日期。</span></li>
+  <li><b>匯出收款明細</b><span class="mute">網路銀行的存摺明細，或對方給的付款紀錄，選同一段期間。</span></li>
+  <li><b>兩個檔案一起拖進來</b><span class="mute">有單號用單號對；銀行存摺沒有單號，就用金額和日期自動配對。</span></li>
+</ol>`;
+const steps = () => general() ? STEPS_G : STEPS;
+// 選擇要對的是電商訂單還是一般收款
+const useSwitch = () => `<div class="chips" role="group" aria-label="要對的帳"><button data-act="use" data-u="shop" aria-pressed="${!general()}">${esc('電商訂單對撥款')}</button><button data-act="use" data-u="general" aria-pressed="${general()}">一般對帳：請款單、發票對銀行存摺</button></div>`;
 const STEPS = `<ol class="steps">
   <li><b>匯出訂單報表</b><span class="mute">在賣家中心的訂單頁面，選好日期範圍後匯出。</span></li>
   <li><b>匯出進帳報表</b><span class="mute">在「我的進帳」匯出同一段期間的款項報表。</span></li>
@@ -731,7 +811,7 @@ const VIEWS = {
     const el = $('#v-home');
     if (!ROWS.length) {
       el.innerHTML = `<div class="sheet"><h1>先把報表放進來</h1>
-        ${STEPS}
+        ${useSwitch()}${steps()}
         ${dropHtml('<button data-act="sample">先用範例資料看看</button>')}</div>`;
       return;
     }
@@ -759,9 +839,9 @@ const VIEWS = {
           <div><dt>營業額</dt><dd>${money(s.revenue)}${sp ? delta(s.revenue, sp.revenue) : ''}</dd></div>
           <div><dt>手續費等扣項</dt><dd>${money(s.fee)}<small>${s.revenue ? (s.fee / s.revenue * 100).toFixed(1) + '%' : ''}</small></dd></div>
           <div><dt>實收合計</dt><dd>${money(s.got)}</dd></div>
-          ${hasCost() ? `<div><dt>毛利</dt><dd>${money(s.profit)}<small>${s.due ? Math.round(s.profit / s.due * 100) + '%' : ''}</small>${sp ? delta(s.profit, sp.profit) : ''}</dd></div>`
+          ${general() ? '' : hasCost() ? `<div><dt>毛利</dt><dd>${money(s.profit)}<small>${s.due ? Math.round(s.profit / s.due * 100) + '%' : ''}</small>${sp ? delta(s.profit, sp.profit) : ''}</dd></div>`
                       : '<div><dt>毛利</dt><dd><small style="margin:0"><button class="idlink" data-act="go" data-v="prod">填商品成本後就會算</button></small></dd></div>'}
-          <div><dt>取消的訂單</dt><dd>${s.cancelled}<small>張</small></dd></div>
+          ${general() ? '' : `<div><dt>取消的訂單</dt><dd>${s.cancelled}<small>張</small></dd></div>`}
           <div><dt>查無訂單的入帳</dt><dd>${s.unknownN}<small>筆</small></dd></div>
         </dl>
       </div>
@@ -802,6 +882,7 @@ const VIEWS = {
   },
 
   prod() {
+    if (general()) return;
     const by = new Map();
     for (const r of inPeriod()) if (!r.cancelled) for (const [name, q] of r.items) { by.has(name) || by.set(name, { q: 0, n: 0 }); const p = by.get(name); p.q += q; p.n++; }
     const list = [...by].sort((a, b) => b[1].q - a[1].q), max = Math.max(1, ...list.map(x => x[1].q)), all = list.reduce((s, x) => s + x[1].q, 0);
@@ -819,7 +900,7 @@ const VIEWS = {
   help() {
     const row = (v, what, todo) => `<tr><td>${stamp(v)}</td><td class="wrap">${what}</td><td class="wrap">${todo}</td></tr>`;
     $('#v-help').innerHTML = `
-      <div class="sheet"><h1 class="head">說明</h1><h2>怎麼開始</h2>${STEPS}
+      <div class="sheet"><h1 class="head">說明</h1><h2>怎麼開始</h2>${steps()}
         <p class="mute">之後每週或每月重複一次就好。同一份報表匯入兩次不會重複計算，日期範圍重疊也沒關係。</p></div>
       <div class="sheet"><h2 class="head">每種判定代表什麼</h2>
         <div class="scroll"><table class="ledger"><thead><tr><th>判定</th><th>意思</th><th>你該做什麼</th></tr></thead><tbody>
@@ -837,9 +918,13 @@ const VIEWS = {
         <dt>匯入錯檔案了怎麼辦？</dt><dd>匯入完成的訊息旁邊有「復原這次匯入」，設定頁也有。重新整理或關掉頁面之後就不能復原，發現不對請馬上按。</dd>
         <dt>資料存在哪裡？</dt><dd>只存在這台電腦的這個瀏覽器裡，不會上傳。這個頁面還設了瀏覽器層級的規則，禁止它對外傳送任何資料。清除瀏覽器資料會一起清掉，請定期到「設定」下載備份。換電腦時用備份檔還原。</dd>
         <dt>我的報表是 CSV，或日期是民國年，可以嗎？</dt><dd>可以。Excel 和 CSV 都能讀，CSV 不管是 UTF-8 還是 Big5 編碼都行，民國年日期會自動換算。</dd>
-        <dt>可以用在蝦皮以外的平台嗎？</dt><dd>可以。只要訂單報表有訂單編號和金額，進帳報表有訂單編號和入帳金額，匯入時把欄位對應選好就行。</dd>
+        ${general() ? `<dt>銀行存摺沒有單號，怎麼對？</dt><dd>匯入時把收款明細的「單號」選成（無），就會改用金額配對：金額一樣（在容許誤差內）的帳目裡，挑日期最接近的那一筆。存摺裡的提款和轉出不算收款，會自動略過。</dd>
+        <dt>客戶扣了匯費，金額對不上怎麼辦？</dt><dd>用金額配對時，少了匯費的那筆收款會對不到，帳目會變成未入帳，收款會列在「清單上沒有」。點開兩筆對照一下，確認是同一筆就把它們都標為已確認，或到設定把容許誤差調成匯費的金額。</dd>
+        <dt>也能對電商${esc('訂單')}嗎？</dt><dd>可以。到「設定」把這本帳的用途改成電商${esc('訂單')}，或新增一本電商用的帳本。</dd>`
+        : `<dt>可以用在蝦皮以外的平台嗎？</dt><dd>可以。只要訂單報表有訂單編號和金額，進帳報表有訂單編號和入帳金額，匯入時把欄位對應選好就行。</dd>
+        <dt>不是電商，也能對帳嗎？</dt><dd>可以。到「設定」把用途改成一般對帳，就能拿請款單、發票清單對銀行存摺或對方的付款紀錄，沒有單號也能用金額配對。</dd>
+        <dt>毛利是怎麼算的？</dt><dd>應收減掉商品成本。到「商品」頁填每項商品的單位成本就會開始算，不含包材和運費。</dd>`}
         <dt>我有好幾個賣場怎麼辦？</dt><dd>到「設定」新增賣場。每個賣場的資料各自獨立，從上方的賣場選單切換。</dd>
-        <dt>毛利是怎麼算的？</dt><dd>應收減掉商品成本。到「商品」頁填每項商品的單位成本就會開始算，不含包材和運費。</dd>
       </dl></div>`;
   },
 
@@ -847,6 +932,7 @@ const VIEWS = {
     $('#v-set').innerHTML = `
       <div class="sheet"><h1 class="head">設定</h1><h2>對帳規則</h2><div class="grid">
         <label class="field">賣場名稱<input type="text" data-set="shop" value="${esc(DB.shop)}"></label>
+        <label class="field">用途<select data-set="use"><option value="shop"${general() ? '' : ' selected'}>${esc('電商訂單對撥款')}</option><option value="general"${general() ? ' selected' : ''}>一般對帳（請款單、發票對銀行存摺）</option></select></label>
         <label class="field">金額容許誤差（元）<input type="number" min="0" data-set="tol" value="${DB.tol}"></label>
         <label class="field">幾天沒入帳算逾期<input type="number" min="1" data-set="lateDays" value="${DB.lateDays}"></label>
         <label class="field">視為取消的訂單狀態（用 | 分隔）<input type="text" data-set="cancelRe" value="${esc(DB.cancelRe)}"></label>
@@ -855,7 +941,7 @@ const VIEWS = {
       </div></div>
       <div class="sheet"><h2 class="head">賣場</h2>
         <p>目前有 ${SH.ids.length} 個賣場，每個賣場的資料各自獨立，從上方的賣場選單切換。上面的「賣場名稱」改的是目前這一個。</p>
-        <div class="row"><label class="sr" for="newShop">新賣場的名稱</label><input type="text" id="newShop" placeholder="新賣場的名稱"><button data-act="addShop">新增賣場</button>
+        <div class="row"><label class="sr" for="newShop">新賣場的名稱</label><input type="text" id="newShop" placeholder="新賣場的名稱"><label class="sr" for="newUse">用途</label><select id="newUse"><option value="shop">${esc('電商訂單')}</option><option value="general"${general() ? ' selected' : ''}>一般對帳</option></select><button data-act="addShop">新增賣場</button>
           ${SH.ids.length > 1 ? '<button class="danger" data-act="delShop">刪除目前這個賣場</button>' : ''}</div></div>
       <div class="sheet"><h2 class="head">資料</h2>
         <p>目前有 ${Object.keys(DB.orders).length} 張訂單、${Object.keys(DB.payouts).length} 筆入帳紀錄，只存在這台電腦的這個瀏覽器裡。換電腦或清除瀏覽器資料之前，請先下載備份。</p>
@@ -905,7 +991,7 @@ function explain(r) {
 function openOrder(id) {
   const r = ROWS.find(x => x.id === id), d = $('#drawer');
   if (!r) return d.close();
-  const pays = Object.values(DB.payouts).filter(p => p.id === id).sort((a, b) => a.date < b.date ? -1 : 1), why = explain(r);
+  const pays = r.pays.slice().sort((a, b) => a.date < b.date ? -1 : 1), why = explain(r);
   const canAck = PROBLEM.has(r.raw);
   const cost = r.unknown || r.cancelled ? 0 : r.items.reduce((a, [n, q]) => a + (DB.cost[n] || 0) * q, 0);
   d.innerHTML = `
@@ -913,7 +999,7 @@ function openOrder(id) {
     <p style="margin:14px 0">${stamp(r.verdict, 'big')}</p>
     ${why ? `<p>${why}</p>` : ''}
     ${r.unknown ? '' : `<p class="mute small">${esc(r.date) || '沒有日期'}　${esc(r.status)}</p>
-      ${r.items.length ? `<h3>商品</h3><ul class="plain">${r.items.map(([n, q]) => `<li>${esc(n)} × ${q}</li>`).join('')}</ul>` : ''}`}
+      ${r.items.length ? `<h3>商品</h3><ul class="plain">${r.items.map(([n, q]) => `<li>${esc(n)}${general() ? '' : ' × ' + q}</li>`).join('')}</ul>` : ''}`}
     <h3>金額</h3>
     <dl>${r.unknown ? '' : `<dt>訂單金額</dt><dd>${money(r.total)}</dd><dt>手續費等扣項</dt><dd>${money(-r.fee)}</dd>${r.plus ? `<dt>平台補貼等加項</dt><dd>${signed(r.plus)}</dd>` : ''}`}
       <div class="total" style="display:contents"><dt>應收</dt><dd>${money(r.due)}</dd></div>
@@ -949,7 +1035,7 @@ function paidLookup() {
   const paid = new Map(), add = p => paid.set(p.id, (paid.get(p.id) || 0) + p.amt);
   if (!DB.demo) Object.values(DB.payouts).forEach(add);
   for (const st of staged) if (st.kind === 'payout' && usable(st))
-    for (const p of normPayouts(st.data, st.map)) if (DB.demo || !DB.payouts[[p.id, p.date, p.amt, st.sheet].join('|')]) add(p);
+    { const ps = normPayouts(st.data, st.map), ks = payKeys(ps, st.sheet); ps.forEach((p, i) => { if (DB.demo || !DB.payouts[ks[i]]) add(p); }); }
   return paid;
 }
 function renderStaged() {
@@ -971,15 +1057,15 @@ function renderStaged() {
         ${st.kind === 'skip' ? '' : FIELDS[st.kind].map(([f, label]) => `<label class="field">${label}<select data-i="${i}" data-f="${f}">${opts(st.map[f])}</select></label>`).join('')}</div>
       ${st.kind === 'order' ? pickCols('fees', '要從訂單金額扣掉的欄位（手續費、賣家負擔的折扣）') + pickCols('adds', '要加回來的欄位（平台補貼）')
         + '<p class="mute small" style="margin-top:8px">應收 = 訂單金額 − 扣掉的欄位 + 加回的欄位。對不上時，回來這裡調整勾選再匯入一次。</p>' + fitHtml : ''}
-      ${st.kind === 'skip' ? '' : !usable(st) ? '<p class="red small">缺少必要欄位（訂單編號' + (st.kind === 'payout' ? '、入帳金額' : '') + '），這張表不會匯入。</p>'
-        : `<h3>前三筆預覽</h3><div class="scroll"><table class="ledger"><thead>${st.kind === 'order' ? '<tr><th>訂單編號</th><th>日期</th><th>狀態</th><th class="n n1">金額</th><th class="n">扣項</th><th class="n">應收</th><th class="n">商品數</th></tr>' : '<tr><th>訂單編號</th><th>日期</th><th class="n n1">金額</th></tr>'}</thead><tbody>${prev.join('')}</tbody></table></div>`}
+      ${st.kind === 'skip' ? '' : !usable(st) ? '<p class="red small">缺少必要欄位（' + (st.use === 'general' ? (st.kind === 'payout' ? '入帳金額' : '金額') : '訂單編號' + (st.kind === 'payout' ? '、入帳金額' : '')) + '），這張表不會匯入。</p>'
+        : (st.use === 'general' && !st.map.id ? `<p class="mute small">${st.kind === 'payout' ? '沒有選單號：會用金額和日期，自動找最接近的帳目配對。' : '沒有選單號：每一列當一筆帳目，用日期和金額當編號。'}</p>` : '') + `<h3>前三筆預覽</h3><div class="scroll"><table class="ledger"><thead>${st.kind === 'order' ? '<tr><th>訂單編號</th><th>日期</th><th>狀態</th><th class="n n1">金額</th><th class="n">扣項</th><th class="n">應收</th><th class="n">商品數</th></tr>' : '<tr><th>訂單編號</th><th>日期</th><th class="n n1">金額</th></tr>'}</thead><tbody>${prev.join('')}</tbody></table></div>`}
     </div>`;
   }).join('');
 }
 $('#staged').addEventListener('change', e => {
   const t = e.target, st = staged[t.dataset.i];
   if (!st) return;
-  if (t.dataset.k) { st.kind = t.value; st.map = defaults(st.headers, st.kind, DB.map[st.kind]); }
+  if (t.dataset.k) { st.kind = t.value; st.map = defaults(st.headers, st.kind, DB.map[st.kind], DB.use); }
   else if (t.dataset.f) st.map[t.dataset.f] = t.value;
   else if (t.dataset.col) { const key = t.dataset.col; st.open = key; st.map[key] = st.headers.filter(h => h === t.value ? t.checked : st.map[key].includes(h)); }
   renderStaged();
@@ -992,7 +1078,7 @@ $('#dlg form').addEventListener('submit', e => {
   if (good.length) UNDO = JSON.stringify(DB);
   // 匯入真的報表時，示範資料要先清掉，不能和真的帳混在一起
   const wasDemo = good.length > 0 && DB.demo;
-  if (wasDemo) DB = { ...blank(), shop: DB.shop, tol: DB.tol, lateDays: DB.lateDays, cancelRe: DB.cancelRe };
+  if (wasDemo) DB = { ...blank(), shop: DB.shop, tol: DB.tol, lateDays: DB.lateDays, cancelRe: DB.cancelRe, use: DB.use };
   for (const st of good) { const r = commit(DB, st); tot[st.kind][0] += r.added; tot[st.kind][1] += r.same; }
   UI.intro = true; UI.view = 'home';
   save(); refresh();
@@ -1010,6 +1096,15 @@ function download(name, text) {
   URL.revokeObjectURL(a.href);
 }
 
+function setUse(u) {
+  if (DB.use === u) return;
+  const demo = DB.demo;
+  DB.use = u;
+  if (DB.shop === '我的賣場' || DB.shop === '我的帳本') DB.shop = u === 'general' ? '我的帳本' : '我的賣場'; // 預設名稱跟著用途換
+  save();
+  if (demo) { DB = { ...blank(), shop: DB.shop, tol: DB.tol, lateDays: DB.lateDays, cancelRe: DB.cancelRe, use: u }; ROWS = []; ACT.sample(); }
+  else { refresh(); banner(u === 'general' ? '已改成一般對帳：之後匯入的表會用請款單和收款明細的欄位來判斷。' : '已改成電商訂單對帳。'); }
+}
 const ACT = {
   go(b) { UI.view = b.dataset.v; UI.filter = b.dataset.f || 'all'; UI.limit = 100; banner(''); render(); scrollTo(0, 0); },
   filter(b) { UI.filter = b.dataset.f; UI.limit = 100; render(); },
@@ -1029,35 +1124,35 @@ const ACT = {
     catch { banner('瀏覽器不允許複製，請改用匯出 Excel。', 'bad'); }
   },
   async copyMsg() {
-    const msg = csMessage(shown(), DB.lateDays);
+    const msg = csMessage(shown(), DB.lateDays, DB.use);
     if (!msg) return banner('目前列出的訂單裡沒有逾期未入帳的。', 'bad');
     try { await navigator.clipboard.writeText(msg); banner('已複製給客服的訊息，裡面列了逾期未入帳的訂單。'); }
     catch { banner('瀏覽器不允許複製，請改用匯出 Excel。', 'bad'); }
   },
   ackAll() {
     const ids = shown().filter(r => PROBLEM.has(r.verdict)).map(r => r.id);
-    if (!ids.length || !confirm(`要把列出的 ${ids.length} 筆問題訂單都標為已確認嗎？之後可以一筆一筆取消。`)) return;
+    if (!ids.length || !confirm(say`要把列出的 ${ids.length} 筆問題訂單都標為已確認嗎？之後可以一筆一筆取消。`)) return;
     for (const id of ids) DB.ack[id] = true;
     save(); refresh(); banner(`已把 ${ids.length} 筆標為已確認。`);
   },
   exportRecon() {
-    exportXlsx('對帳明細', [['訂單編號', '訂單日期', '狀態', '訂單金額', '扣項', '加項', '應收', '實收', '差額', '入帳日期', '判定', '備註'],
+    exportXlsx('對帳明細', [['訂單編號', '訂單日期', '狀態', '訂單金額', '扣項', '加項', '應收', '實收', '差額', '入帳日期', '判定', '備註'].map(say),
       ...shown().map(r => [r.id, r.date, r.status, r.total, r.fee, r.plus, r.due, r.got ?? '', r.diff ?? '', r.paidDate, r.verdict, DB.notes[r.id] || ''])]);
   },
   exportMonth() {
-    exportXlsx('月報', [['月份', '訂單數', '取消', '營業額', '扣項', '應收', '商品成本', '毛利', '已入帳', '未入帳', '要處理筆數'],
+    exportXlsx('月報', [['月份', '訂單數', '取消', '營業額', '扣項', '應收', '商品成本', '毛利', '已入帳', '未入帳', '要處理筆數'].map(say),
       ...MONTHS.map(([m, s]) => [m, s.orders, s.cancelled, s.revenue, s.fee, s.due, s.cost, s.profit, s.got, s.pendingAmt + s.lateAmt, s.problems]),
       (T => ['合計', T.orders, T.cancelled, T.revenue, T.fee, T.due, T.cost, T.profit, T.got, T.pendingAmt + T.lateAmt, T.problems])(summarize(ROWS, DB.cost))]);
   },
   sample() {
     // 只在空白的帳本裡載入示範資料，避免和真的帳混在一起
     if (ROWS.length) return banner('這個賣場已經有資料了。想看示範的話，到「設定」新增一個賣場來試。', 'bad');
-    for (const t of sampleTables()) commit(DB, stage(t, DB));
+    for (const t of sampleTables(Date.now(), DB.use)) commit(DB, stage(t, DB));
     DB.demo = true; UNDO = null; UI.intro = true; UI.view = 'home';
     save(); refresh();
   },
   endDemo() {
-    DB = { ...blank(), shop: DB.shop, tol: DB.tol, lateDays: DB.lateDays, cancelRe: DB.cancelRe }; UNDO = null; UI.view = 'home';
+    DB = { ...blank(), shop: DB.shop, tol: DB.tol, lateDays: DB.lateDays, cancelRe: DB.cancelRe, use: DB.use }; UNDO = null; UI.view = 'home';
     save(); refresh(); banner('示範資料已清掉，可以開始匯入你自己的報表。');
   },
   applyFit(b) {
@@ -1070,14 +1165,15 @@ const ACT = {
     DB = JSON.parse(UNDO); UNDO = null; save(); refresh(); banner('已復原到匯入之前的狀態。');
   },
   print() { window.print(); },
+  use(b) { setUse(b.dataset.u); },
   addShop() {
     const name = $('#newShop').value.trim();
     if (!name) return banner('請先輸入新賣場的名稱。', 'bad');
     const id = 's' + Date.now().toString(36);
-    SH.ids.push(id); openShop(id, name); banner(`已新增賣場「${name}」，現在看到的是它的資料。`);
+    SH.ids.push(id); openShop(id, name, $('#newUse').value); banner(`已新增賣場「${name}」，現在看到的是它的資料。`);
   },
   delShop() {
-    if (SH.ids.length < 2 || !confirm(`確定要刪除賣場「${DB.shop}」和它的所有資料嗎？這個動作無法復原。`)) return;
+    if (SH.ids.length < 2 || !confirm(say`確定要刪除賣場「${DB.shop}」和它的所有資料嗎？這個動作無法復原。`)) return;
     const id = SH.cur;
     SH.ids = SH.ids.filter(x => x !== id); delete SH.names[id]; SH.cur = SH.ids[0];
     try { localStorage.removeItem(shopKey(id)); } catch {}
@@ -1086,8 +1182,8 @@ const ACT = {
   backup() { download(`${DB.shop}-對帳本備份-${isoDate(new Date())}.json`, JSON.stringify(DB)); },
   restore() { $('#restore').click(); },
   clear() {
-    if (!confirm('確定要清空所有訂單和入帳紀錄嗎？這個動作無法復原，建議先下載備份。')) return;
-    DB = { ...blank(), shop: DB.shop }; save(); refresh(); banner('資料已清空。');
+    if (!confirm(say`確定要清空所有訂單和入帳紀錄嗎？這個動作無法復原，建議先下載備份。`)) return;
+    DB = { ...blank(), shop: DB.shop, use: DB.use }; save(); refresh(); banner('資料已清空。');
   },
 };
 
@@ -1107,6 +1203,7 @@ document.addEventListener('change', e => {
     save(); t.closest('tr').querySelector('.sub').textContent = v > 0 ? money(v * t.dataset.q) : ''; return costLine();
   }
   if (!k) return;
+  if (k === 'use') return setUse(t.value);
   if (k === 'theme' || k === 'mode') SH[k] = t.value;
   else if (k === 'shop') DB.shop = t.value.trim() || '我的賣場';
   else if (k === 'cancelRe') { try { new RegExp(t.value); DB.cancelRe = t.value || '取消|不成立'; } catch { banner('狀態關鍵字的格式不對，已保留原本的設定。', 'bad'); } }
@@ -1121,7 +1218,7 @@ $('#restore').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!d || typeof d.orders !== 'object' || typeof d.payouts !== 'object') throw new Error('不是對帳本的備份檔');
-    if (!confirm(`備份裡有 ${Object.keys(d.orders).length} 張訂單，還原會取代目前所有資料，確定嗎？`)) return;
+    if (!confirm(say`備份裡有 ${Object.keys(d.orders).length} 張訂單，還原會取代目前所有資料，確定嗎？`)) return;
     DB = sanitize(d); UNDO = null; save(); refresh(); banner('已從備份還原。');
   } catch (err) { banner('還原失敗：' + err.message, 'bad'); }
 });
@@ -1201,12 +1298,34 @@ function selfTest() {
   for (const tb of sampleTables(now)) commit(sdb, stage(tb, sdb));
   const ss = summarize(reconcile(sdb, now));
   ok(ss.orders === 68 && ss.cancelled === 4 && ss.mismatchN === 4 && ss.lateN === 3 && ss.pendingN === 5 && ss.unknownN === 1, '範例資料 ' + JSON.stringify(ss));
+
+  // 一般對帳：沒有單號的存摺用金額和日期配對
+  ok(classify(['單號', '開立日期', '客戶', '應收金額'], 'general') === 'order' && classify(['交易日期', '摘要', '支出', '存入', '餘額'], 'general') === 'payout'
+    && classify(['姓名', '電話'], 'general') === 'skip', '一般對帳 classify');
+  const gm = defaults(['交易日期', '摘要', '支出', '存入', '餘額'], 'payout', {}, 'general');
+  ok(gm.id === '' && gm.paid === '存入' && gm.pdate === '交易日期', '一般對帳 defaults ' + JSON.stringify(gm));
+  const gdb = { ...blank(), use: 'general' }, gst = t => ({ file: 'f', sheet: 's', use: 'general', ...t });
+  commit(gdb, gst({ kind: 'order', map: { id: '', date: 'd', total: 'a', product: 'w', fees: [], adds: [] },
+    data: [{ d: '2026-11-01', a: 1000, w: '甲' }, { d: '2026-11-10', a: 1000, w: '乙' }, { d: '2026-11-10', a: 1000, w: '丙' }, { d: '', a: '', w: '合計' }] }));
+  ok(Object.keys(gdb.orders).join() === '2026-11-01・1000,2026-11-10・1000,2026-11-10・1000・2', '沒有單號的帳目自動編號 ' + Object.keys(gdb.orders));
+  const gp = { kind: 'payout', map: { id: '', paid: 'in', pdate: 'd' },
+    data: [{ d: '2026-11-11', in: 1000 }, { d: '2026-11-11', in: 1000 }, { d: '2026-11-12', in: -500 }, { d: '2026-11-12', in: 7 }, { d: '', in: 3007, memo: '本頁合計' }] };
+  ok(commit(gdb, gst(gp)).added === 3 && commit(gdb, gst(gp)).added === 0, '存摺：同日同額兩筆都算、提款和合計列略過、重複匯入不重算');
+  const gr = reconcile(gdb, now), gv = id => gr.find(x => x.id === id)?.verdict;
+  ok(gv('2026-11-10・1000') === '已入帳' && gv('2026-11-10・1000・2') === '已入帳' && gv('2026-11-01・1000') === '逾期未入帳' && gv('收款 2026-11-12・7') === '查無訂單'
+    && gr.find(x => x.id === '2026-11-10・1000').pays.length === 1, '金額配對挑日期最近的 ' + gr.map(r => r.id + r.verdict));
+  ok(csMessage(gr, 14, 'general').includes('款項') && !csMessage(gr, 14, 'general').includes('訂單'), '一般對帳的催款訊息');
+  ok(usable(gst({ kind: 'payout', map: { id: '', paid: 'in' } })) && !usable({ kind: 'payout', map: { id: '', paid: 'in' } }), '電商模式仍然要單號');
+  const gs = { ...blank(), use: 'general' };
+  for (const tb of sampleTables(now, 'general')) commit(gs, stage(tb, gs));
+  const gss = summarize(reconcile(gs, now));
+  ok(gss.orders === 30 && gss.pendingN === 4 && gss.lateN === 4 && gss.unknownN === 2 && gss.mismatchN === 0, '一般對帳範例 ' + JSON.stringify(gss));
   return fails;
 }
 
 load(); refresh();
 if (window.chrome) document.documentElement.classList.add('refract'); // 只有 Chromium 能把 SVG 濾鏡用在背景模糊上
-if (location.hash.startsWith('#demo')) { if (!ROWS.length) ACT.sample(); const v = location.hash.slice(6); if (VIEWS[v]) { UI.view = v; render(); } }
+if (location.hash.startsWith('#demo')) { if (location.hash === '#demo-general' && !ROWS.length) { DB.use = 'general'; DB.shop = '我的帳本'; } if (!ROWS.length) ACT.sample(); const v = location.hash.slice(6); if (VIEWS[v]) { UI.view = v; render(); } }
 if (location.hash === '#test') { const f = selfTest(); banner(f.length ? '自我檢查失敗：' + f.join('；') : '自我檢查通過', f.length ? 'bad' : ''); }
 </script>
 </body>
