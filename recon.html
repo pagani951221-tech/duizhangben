@@ -226,7 +226,7 @@
     body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
     .spine{padding:10px 16px}
     .brand{margin:0}
-    .spine nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);gap:0;overflow:visible;
+    .spine nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;overflow:visible;
       background:var(--spine);border-top:1px solid var(--rule);padding:0 0 env(safe-area-inset-bottom)}
     .spine nav button,:is([data-theme=clean],[data-theme=vivid]) .spine nav button{position:relative;border-radius:0;padding:0;min-height:56px;text-align:center;font-size:14px}
     .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--red)}
