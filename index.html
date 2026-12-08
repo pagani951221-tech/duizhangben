@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light"><!-- 擋掉 Android Chrome 自動把淺色網頁壓暗 -->
 <title>對帳本：平台撥款，每一筆都對過了嗎？</title>
 <meta name="description" content="免費的對帳工具。把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張被少撥。資料只存在你的電腦。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; form-action 'none'; base-uri 'none'">
@@ -32,7 +33,7 @@ document.addEventListener('click',function(e){
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=boska@400,401,500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 /* 設計方向：印刷的年度報告。骨白紙、深褐墨、郵政紅；紅色同時是對帳本蓋在每張訂單上的印章顏色。
    拉丁字母和數字用 Boska，中文用思源宋體，兩者同屬尖銳的襯線體。 */
@@ -42,6 +43,8 @@ document.addEventListener('click',function(e){
   --red:#dc1928; --red-ink:#fff; --maroon:#952625; --mustard:#e0a912; --mustard-ink:#2a1110;
   --night:#1f0c0b; --night-row:#331715; --night-ink:#ececea;
   --face:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;
+  /* 內文和數字用黑體：Noto Serif TC 的數字寬度不一、細字在手機上太淡。標題、大字、印章維持襯線體 */
+  --text:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --step-small:clamp(.8125rem,.79rem + .1vw,.875rem);
   --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
   --step-lead:clamp(1.25rem,1.1rem + .7vw,1.625rem);
@@ -49,11 +52,15 @@ document.addEventListener('click',function(e){
   --step-display:clamp(4.5rem,12.5vw,11.875rem);
   --m:32px; --axis:42%;
   --ease:cubic-bezier(.2,.7,.2,1);
-  color-scheme:light;
+  color-scheme:only light;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-body)/1.55 var(--face);letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-body)/1.8 var(--text);letter-spacing:.02em;-webkit-font-smoothing:antialiased;text-autospace:normal}
+/* 襯線體只給有個性的大字 */
+h1,h2,h3,.mark,.say,.app .big,.stagebar > div,.row,.seal,.drawer .stamp,.plan .amt,footer .contact,.intro .pains b,.close .who b{font-family:var(--face)}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.02}
 a{color:inherit}
@@ -83,7 +90,7 @@ img{display:block;max-width:100%;height:auto}
 .top .btn:hover{background:var(--red)}
 .name{background:var(--bg);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
 .name h1{font-size:var(--step-display);font-weight:600;letter-spacing:-.05em;line-height:.9}
-.name .what{font-size:var(--step-lead);line-height:1.4;margin-top:18px;max-width:24em}
+.name .what{font-size:var(--step-lead);line-height:1.5;margin-top:18px;max-width:24em;letter-spacing:0}
 .tile-ui{background:var(--night);overflow:hidden;position:relative}
 .tile-photo{overflow:hidden;background:var(--surface)}
 .tile-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
@@ -202,7 +209,8 @@ section{position:relative}
 .faq h2{grid-column:1/4;font-size:clamp(28px,2.4vw,32px);font-weight:400}
 .faq .text{grid-column:5/13;columns:2;column-gap:56px;font-size:17px;line-height:1.55}
 .faq .text p{break-inside:avoid;margin-bottom:20px}
-.faq .text b{font-weight:600}
+.faq .text b{display:block;font-weight:700;color:var(--ink);margin-bottom:2px} /* 問題獨立一行，掃一眼就找得到 */
+.faq .text p{max-width:30em}
 
 /* ===== 7. 三張照片，然後一塊色面 ===== */
 .strip{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(96px,10vw,160px)}

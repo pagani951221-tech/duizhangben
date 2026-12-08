@@ -23,6 +23,7 @@
     --rule:#bfd2df;--blue:#2c4f8f;--on-blue:#fff;--red:#c2301c;--green:#1c7446;--amber:#8a5a00;
     --spine:#173a2e;--on-spine:#e6efe8;--on-red:#fff;--r:4px;--rb:4px;
     --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif}
+  :root[data-mode=light]{color-scheme:only light} /* 擋掉 Android Chrome 自動壓暗；要深色請用設定裡的深色模式 */
   :root[data-mode=dark]{color-scheme:dark;--on-red:#2a0d08;
     --paper:#0f1713;--sheet:#151f1a;--soft:#1d2a24;--ink:#e3ebe5;--mute:#9db0a5;
     --rule:#2a3a44;--blue:#8fb0f0;--on-blue:#0c1626;--red:#ff8f7d;--green:#5fd39a;--amber:#f0c060;
@@ -56,6 +57,8 @@
   .bar .shop{font:900 18px var(--serif)}
   main{padding:24px clamp(16px,4vw,44px) 80px;max-width:1180px}
   .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:22px clamp(16px,3vw,30px);margin-bottom:20px}
+  body{text-autospace:normal}
+  h1,h2{text-wrap:balance}
   h1{font:900 26px/1.25 var(--serif);margin:0}
   h2{font:900 19px/1.3 var(--serif);margin:0}
   h3{font:700 14px var(--sans);margin:18px 0 6px}
@@ -164,10 +167,12 @@
   /* ===== 印刷：和銷售頁同一套骨白紙、深褐墨、郵政紅 ===== */
   [data-theme=report]{--paper:#e2dccf;--sheet:#f1ede5;--soft:#d7d0c1;--ink:#2a1110;--mute:#5c463f;--rule:#cdbfae;
     --blue:#3f6276;--on-blue:#fff;--red:#c0141f;--green:#2b6a42;--amber:#7f5200;--spine:#2a1110;--on-spine:#ece6dd;--on-red:#fff;
-    --serif:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--r:0;--rb:0}
+    --serif:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--r:0;--rb:0}
   [data-theme=report][data-mode=dark]{--paper:#170d0c;--sheet:#211312;--soft:#2c1a18;--ink:#ece6dd;--mute:#b6a49c;--rule:#3d2925;
     --blue:#9cc0d4;--on-blue:#10202a;--red:#ff6b5f;--green:#62c98c;--amber:#f0c060;--spine:#0f0807;--on-spine:#ece6dd;--on-red:#2a0d08}
-  [data-theme=report] body{font-size:16px;font-variant-numeric:lining-nums} /* Boska 預設是高低不齊的舊式數字，日期和金額要等高才好讀 */
+  /* 內文、表格和數字用黑體（--sans 沿用預設的 Noto Sans TC），只有標題、超大金額和印章用襯線體：細的襯線數字在手機上太淡 */
+  [data-theme=report] body{font-size:16px;line-height:1.7;letter-spacing:.02em;font-variant-numeric:lining-nums} /* Boska 預設是高低不齊的舊式數字，日期和金額要等高才好讀 */
+  [data-theme=report] .facts dd{font-family:var(--sans);font-weight:700}
   [data-theme=report] :is(.ledger,.facts,.hero,#drawer,.chips){font-variant-numeric:lining-nums tabular-nums}
   [data-theme=report] .spine nav button[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
   [data-theme=report] .strip{border:0}
