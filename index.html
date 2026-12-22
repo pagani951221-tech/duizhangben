@@ -45,6 +45,7 @@ document.addEventListener('click',function(e){
   --text:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --m:clamp(20px,4.4vw,72px);--ease:cubic-bezier(.16,1,.3,1);
   --desk:radial-gradient(90% 90% at 18% 8%,#f5f1e8 0,#ebe6db 48%,#dad2c2 100%);
+  --u:1px;
   color-scheme:only light;
 }
 *{box-sizing:border-box;margin:0}
@@ -85,30 +86,31 @@ h1 span,h2 span{display:block}
 .top .btn{min-height:48px;padding:0 24px;font-size:16px}
 .top:not(.on) .btn{background:rgba(42,17,16,.08);color:var(--ink)}
 
-/* ===== 紙：全頁共用 ===== */
+/* ===== 紙：全頁共用 =====
+   瀏覽器會先把立體的紙畫成圖再放大，直接放大會糊。所以紙用 --k 倍的尺寸畫（--u 是放大後的 1px），再由桌面縮回來 */
 .scene{position:absolute;inset:0;perspective:2100px;perspective-origin:40% 20%;overflow:hidden;pointer-events:none}
-.plane{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:scale(var(--s,1)) rotateX(calc(50deg + var(--ry,0)*1deg)) rotateZ(calc(-30deg + var(--rx,0)*1deg));transition:transform .9s var(--ease)}
-.slot{position:absolute;width:168px;height:226px;transform-style:preserve-3d;transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg));transition:transform .9s var(--ease) var(--d,0s)}
-.sh{position:absolute;inset:4px;background:#3b1c12;opacity:.2;filter:blur(7px);transform:translate(-5px,7px);transition:transform .8s var(--ease) var(--d,0s),opacity .6s var(--d,0s)}
-.slip{position:absolute;inset:0;border:0;padding:15px 15px 0;text-align:left;color:var(--ink);font:400 12px/1.45 var(--text);display:block;transform:translateZ(var(--z,1px));transition:transform .8s var(--ease) var(--d,0s),opacity .35s var(--d,0s)}
-.slip,.receipt{background:linear-gradient(160deg,#fffdf8,#f4efe4);--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;-webkit-mask:var(--zz);mask:var(--zz)}
+.plane{--u:calc(var(--k,1)*1px);position:absolute;width:0;height:0;transform-style:preserve-3d;transform:scale3d(calc(var(--s,1)/var(--k,1)),calc(var(--s,1)/var(--k,1)),calc(1/var(--k,1))) rotateX(calc(50deg + var(--ry,0)*1deg)) rotateZ(calc(-30deg + var(--rx,0)*1deg));transition:transform .9s var(--ease)}
+.slot{position:absolute;width:calc(168*var(--u));height:calc(226*var(--u));transform-style:preserve-3d;transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg));transition:transform .9s var(--ease) var(--d,0s)}
+.sh{position:absolute;inset:calc(4*var(--u));background:#3b1c12;opacity:.2;filter:blur(calc(7*var(--u)));transform:translate(calc(-5*var(--u)),calc(7*var(--u)));transition:transform .8s var(--ease) var(--d,0s),opacity .6s var(--d,0s)}
+.slip{position:absolute;inset:0;border:0;padding:calc(15*var(--u)) calc(15*var(--u)) 0;text-align:left;color:var(--ink);font:400 calc(12*var(--u))/1.45 var(--text);display:block;transform:translateZ(var(--z,calc(1*var(--u))));transition:transform .8s var(--ease) var(--d,0s),opacity .35s var(--d,0s)}
+.slip,.receipt{background:linear-gradient(160deg,#fffdf8,#f4efe4);--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(12*var(--u)) 100%;-webkit-mask:var(--zz);mask:var(--zz)}
 .slip .id{font-weight:500;letter-spacing:.03em}
-.slip .it{color:var(--muted);height:36px;overflow:hidden;margin-top:3px}
-.slip .due{font-size:44px;line-height:1;margin:20px 0 12px;letter-spacing:-.03em;display:block}
-.slip .v{border-top:1px solid #d9cfbf;padding-top:9px;display:flex;justify-content:space-between;font-weight:700;font-size:13px;color:var(--ok)}
+.slip .it{color:var(--muted);height:calc(36*var(--u));overflow:hidden;margin-top:calc(3*var(--u))}
+.slip .due{font-size:calc(44*var(--u));line-height:1;margin:calc(20*var(--u)) 0 calc(12*var(--u));letter-spacing:-.03em;display:block}
+.slip .v{border-top:calc(1*var(--u)) solid #d9cfbf;padding-top:calc(9*var(--u));display:flex;justify-content:space-between;font-weight:700;font-size:calc(13*var(--u));color:var(--ok)}
 .wait .v{color:var(--wait)}.bad .v{color:#c2131f}
-.stamp{position:absolute;right:10px;top:66px;color:var(--red);border:4px double;padding:3px 9px;font:900 23px/1.25 var(--face);transform:rotate(-9deg);white-space:nowrap}
-.pre>.slip{--z:460px;opacity:0}.pre>.sh{opacity:0}
+.stamp{position:absolute;right:calc(10*var(--u));top:calc(66*var(--u));color:var(--red);border:calc(4*var(--u)) double;padding:calc(3*var(--u)) calc(9*var(--u));font:900 calc(23*var(--u))/1.25 var(--face);transform:rotate(-9deg);white-space:nowrap}
+.pre>.slip{--z:calc(460*var(--u));opacity:0}.pre>.sh{opacity:0}
 
 /* ===== 1. 首屏：六十八張訂單攤在桌上 ===== */
 .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--desk)}
 .hero .scene{--f:linear-gradient(104deg,#0000 33%,#000 52%);--g:linear-gradient(#0000 7%,#000 20%);-webkit-mask:var(--f),var(--g);-webkit-mask-composite:source-in;mask:var(--f),var(--g);mask-composite:intersect}
-.hero .plane{left:74%;top:60%;--s:var(--hs,1)}
+.hero .plane{--zoom:1.6;left:74%;top:60%;--s:var(--hs,1)}
 .hero .slip{pointer-events:auto;cursor:pointer}
-.hero .bad{--z:120px}
-.hero .bad .sh{transform:translate(-52px,72px);filter:blur(24px);opacity:.3}
-.hero .up{--z:70px}.hero .bad.up{--z:185px}
-.hero .up .sh{transform:translate(-32px,44px);filter:blur(17px);opacity:.27}
+.hero .bad{--z:calc(120*var(--u))}
+.hero .bad .sh{transform:translate(calc(-52*var(--u)),calc(72*var(--u)));filter:blur(calc(24*var(--u)));opacity:.3}
+.hero .up{--z:calc(70*var(--u))}.hero .bad.up{--z:calc(185*var(--u))}
+.hero .up .sh{transform:translate(calc(-32*var(--u)),calc(44*var(--u)));filter:blur(calc(17*var(--u)));opacity:.27}
 .hero .pre .sh{opacity:0}
 .copy{position:absolute;left:var(--m);top:clamp(104px,15vh,190px);z-index:5;pointer-events:none}
 .copy h1 span{white-space:nowrap}
@@ -131,22 +133,22 @@ h1 span,h2 span{display:block}
 .story li p span{overflow:hidden}
 .story li.now{color:var(--ink);border-color:var(--ink)}
 .story li.now p{grid-template-rows:1fr;opacity:1}
-.story .plane{left:71%;top:56%;--s:var(--ss,1)}
-.pay{width:150px;height:66px}
-.pay .slip{background:var(--ink);color:var(--paper);padding:9px 13px 0;-webkit-mask:none;mask:none;font-size:12px;display:grid;grid-template-columns:1fr auto;align-items:end;align-content:start}
-.pay .n{font-size:27px;line-height:1.1;letter-spacing:-.02em;grid-column:1/-1}
+.story .plane{--zoom:1.6;left:71%;top:56%;--s:var(--ss,1)}
+.pay{width:calc(150*var(--u));height:calc(66*var(--u))}
+.pay .slip{background:var(--ink);color:var(--paper);padding:calc(9*var(--u)) calc(13*var(--u)) 0;-webkit-mask:none;mask:none;font-size:calc(12*var(--u));display:grid;grid-template-columns:1fr auto;align-items:end;align-content:start}
+.pay .n{font-size:calc(27*var(--u));line-height:1.1;letter-spacing:-.02em;grid-column:1/-1}
 .pay .sh{opacity:.28}
 .pay .slip{transition:transform .8s var(--ease) var(--d,0s),opacity .35s var(--d,0s),background .4s .2s}
 .pay .slip::before{content:"撥款"}
 .story [data-step="4"] .pay.ok .slip{background:var(--ok)}
 .story [data-step="4"] .pay.ok .slip::before{content:"已入帳"}
 .flat>.sh{opacity:0!important}
-.story .float>.sh{transform:translate(-50px,120px) translateZ(3px) scale(1.15);filter:blur(16px);opacity:.42}
+.story .float>.sh{transform:translate(calc(-50*var(--u)),calc(120*var(--u))) translateZ(calc(3*var(--u))) scale(1.15);filter:blur(calc(16*var(--u)));opacity:.42}
 .story .stamp,.story .v{opacity:0;transition:opacity .3s .1s}
 .story .stamp{transform:rotate(-9deg) scale(1.5);transition:opacity .2s .35s,transform .4s .35s var(--ease)}
 .story [data-step="4"] .v{opacity:1}
 .story [data-step="4"] .stamp{opacity:1;transform:rotate(-9deg)}
-.story .lift>.sh{transform:translate(-46px,64px);filter:blur(22px);opacity:.3}
+.story .lift>.sh{transform:translate(calc(-46*var(--u)),calc(64*var(--u)));filter:blur(calc(22*var(--u)));opacity:.3}
 
 /* ===== 3. 看結果：一張放大的訂單 ===== */
 .board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,400px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(28px,3vw,56px) clamp(32px,5vw,96px);overflow:clip}
@@ -221,8 +223,9 @@ h1 span,h2 span{display:block}
 .end{position:relative;min-height:100svh;overflow:hidden;background:var(--desk);display:flex;flex-direction:column}
 .end .words{position:relative;z-index:3;padding:clamp(110px,18vh,200px) var(--m) 60px;max-width:62%}
 .end .words p{max-width:29em;margin:1.4em 0 2em}
-.end .plane{left:76%;top:47%;--s:calc(var(--hs,1)*2)}
-.end .seal{position:absolute;left:18px;top:140px;width:132px;color:var(--red);border:5px double;text-align:center;font:900 32px/1.45 var(--face);letter-spacing:.06em;transform:rotate(-8deg);transition:transform .4s .95s var(--ease),opacity .15s .95s}
+.end .plane{--zoom:2.7;left:76%;top:47%;--s:calc(var(--hs,1)*2)}
+.end .slot:not(:last-child) .slip>*{visibility:hidden}
+.end .seal{position:absolute;left:calc(18*var(--u));top:calc(140*var(--u));width:calc(132*var(--u));color:var(--red);border:calc(5*var(--u)) double;text-align:center;font:900 calc(32*var(--u))/1.45 var(--face);letter-spacing:.06em;transform:rotate(-8deg);transition:transform .4s .95s var(--ease),opacity .15s .95s}
 .end .open .seal{opacity:0;transform:rotate(4deg) scale(1.7)}
 footer{position:relative;z-index:3;margin-top:auto;padding:0 var(--m) 32px;display:grid;grid-template-columns:auto 1fr;gap:20px clamp(32px,6vw,110px);align-items:end;font-size:14px;line-height:1.75}
 footer nav{display:flex;flex-wrap:wrap;gap:0 24px;font-size:16px;font-weight:500}
@@ -466,13 +469,20 @@ function slot([id, day, due, got, item, v], tag = 'div') {
   s.innerHTML = `<div class="sh"></div><${tag} class="slip"><span class="id">${id}</span><div class="it">${item}</div><span class="due n">${money(due)}</span><div class="v"><span>${NAME[v]}</span><span>${v === 'diff' ? money(due - got) : got ? money(got) : day}</span></div>${b ? `<div class="stamp">${v === 'late' ? '沒入帳' : '少撥 ' + money(due - got)}</div>` : ''}</${tag}>`;
   return s;
 }
-const put = (s, x, y, r = 0) => { s.style.setProperty('--x', x + 'px'); s.style.setProperty('--y', y + 'px'); s.style.setProperty('--r', r + 'deg'); };
+const u = n => `calc(${n} * var(--u))`;
+const put = (s, x, y, r = 0) => { s.style.setProperty('--x', u(x)); s.style.setProperty('--y', u(y)); s.style.setProperty('--r', r + 'deg'); };
 
 // 桌子跟著視窗放大縮小
 function scale() {
   const w = innerWidth, phone = w <= 820, r = document.documentElement.style;
   r.setProperty('--hs', phone ? Math.min(1, Math.max(.62, w / 640)) : Math.max(w / 1440, .84));
   r.setProperty('--ss', phone ? Math.min(.8, w / 780, innerHeight / 1080) : Math.min(w / 1560, innerHeight / 860));
+  // 紙要用幾倍尺寸畫才不糊：大約是實際放大的倍數，再多留一點給透視放大
+  // 上限照螢幕密度算，免得高解析度螢幕上幾十張大圖吃光記憶體（結尾只有十張，可以畫大一點）
+  for (const p of $$('.plane')) {
+    const want = +getComputedStyle(p).getPropertyValue('--zoom') * (phone ? Math.min(1, w / 640) : w / 1440), cap = (p.closest('.end') ? 8 : 3.4) / devicePixelRatio;
+    p.style.setProperty('--k', Math.max(1, Math.min(want, cap)).toFixed(2));
+  }
 }
 scale(); addEventListener('resize', scale);
 
@@ -509,7 +519,7 @@ scale(); addEventListener('resize', scale);
     if (p) { p.className = 'slot pay ' + x[5]; p.innerHTML = `<div class="sh"></div><div class="slip"><span>${x[0].slice(0, 6)}…</span><span class="n">${money(x[3])}</span></div>`; plane.append(p); }
     return { o, p, i, b: isBad(x[5]), gx: (i % 4 - 2) * 196, gy: ((i / 4 | 0) - 1.5) * 256 };
   });
-  const z = (s, v) => s.style.setProperty('--z', v + 'px'), d = (s, v) => s.style.setProperty('--d', v + 's');
+  const z = (s, v) => s.style.setProperty('--z', u(v)), d = (s, v) => s.style.setProperty('--d', v + 's');
   function show(step) {
     if (+stick.dataset.step === step) return;
     stick.dataset.step = step;
@@ -564,10 +574,10 @@ scale(); addEventListener('resize', scale);
 // ---- 結尾：收成一疊，蓋章 ----
 {
   const plane = $('.end .plane'), top = DATA.find(x => x[0] === '261107DSQ206');
-  for (let i = 0; i < 16; i++) {
-    const s = slot(i === 15 ? top : DATA[i]); plane.append(s);
-    put(s, -84 + (i * 31 % 11 - 5), -113 + (i * 47 % 11 - 5), i === 15 ? 0 : (i * 23 % 13 - 6) * .7);
-    s.style.setProperty('--z', 2 + i * 4 + 'px'); s.style.setProperty('--d', i * .04 + 's');
+  for (let i = 0; i < 10; i++) {
+    const s = slot(i === 9 ? top : DATA[i]); plane.append(s);
+    put(s, -84 + (i * 31 % 11 - 5), -113 + (i * 47 % 11 - 5), i === 9 ? 0 : (i * 23 % 13 - 6) * .7);
+    s.style.setProperty('--z', u(2 + i * 6)); s.style.setProperty('--d', i * .06 + 's');
     if (i) s.classList.add('flat'); s.classList.add('pre');
   }
   plane.lastChild.lastChild.insertAdjacentHTML('beforeend', '<div class="seal">對過了</div>');
