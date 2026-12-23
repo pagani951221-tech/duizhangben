@@ -10,12 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="對帳本">
 <meta property="og:description" content="把訂單報表和進帳報表拖進來，馬上知道哪幾張訂單還沒入帳、哪幾張金額對不上。">
-<meta property="og:image" content="https://pagani951221-tech.github.io/duizhangben/style-2-clean.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='21' r='3' fill='%23ff8a80'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://pagani951221-tech.github.io/duizhangben/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dc1928'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%23fff' font-family='serif'%3E%E5%B8%B3%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=boska@400,500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=boska@400,500,900&display=swap" rel="stylesheet">
 <style>
   /* 設計語言：傳統帳簿。淡綠帳紙、藍色橫線、金額欄的紅色雙線、朱紅印章。 */
   :root{color-scheme:light;
@@ -130,6 +130,7 @@
   #banner:empty{display:none}
   #banner.bad{border-color:var(--red)}
   .notice{border-left:4px solid var(--amber);padding:8px 14px;margin:16px 0 0;background:var(--soft)}
+  #demoBar{margin:0 0 16px}
 
   svg.chart{width:100%;max-width:760px;height:auto;display:block;margin:6px 0 4px}
   .c-due{fill:none;stroke:var(--blue);stroke-width:1.5}
@@ -146,6 +147,7 @@
   #drawer dd{text-align:right;font-variant-numeric:tabular-nums}
   #drawer .total dt,#drawer .total dd{border-bottom:2px solid var(--blue);font-weight:700}
   #drawer textarea{width:100%;min-height:74px}
+  #dlgT{outline:0}
   .stage{border-top:2px solid var(--blue);padding:12px 0;margin-top:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
   .field{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
@@ -164,23 +166,6 @@
   [data-theme=vivid][data-mode=dark]{--paper:#0f0d1f;--sheet:#18152e;--soft:#231f42;--ink:#ecebf8;--mute:#a5a1c4;--rule:#2f2a52;--blue:#a394ff;--on-blue:#120e2b;
       --red:#ff7aa8;--on-red:#2a0a17;--green:#56d69b;--amber:#f5c56b;--spine:#0a0817;--on-spine:#e6e3ff}
 
-  /* ===== 印刷：和銷售頁同一套骨白紙、深褐墨、郵政紅 ===== */
-  [data-theme=report]{--paper:#e2dccf;--sheet:#f1ede5;--soft:#d7d0c1;--ink:#2a1110;--mute:#5c463f;--rule:#cdbfae;
-    --blue:#3f6276;--on-blue:#fff;--red:#c0141f;--green:#2b6a42;--amber:#7f5200;--spine:#2a1110;--on-spine:#ece6dd;--on-red:#fff;
-    --serif:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--r:0;--rb:0}
-  [data-theme=report][data-mode=dark]{--paper:#170d0c;--sheet:#211312;--soft:#2c1a18;--ink:#ece6dd;--mute:#b6a49c;--rule:#3d2925;
-    --blue:#9cc0d4;--on-blue:#10202a;--red:#ff6b5f;--green:#62c98c;--amber:#f0c060;--spine:#0f0807;--on-spine:#ece6dd;--on-red:#2a0d08}
-  /* 內文、表格和數字用黑體（--sans 沿用預設的 Noto Sans TC），只有標題、超大金額和印章用襯線體：細的襯線數字在手機上太淡 */
-  [data-theme=report] body{font-size:16px;line-height:1.7;letter-spacing:.02em;font-variant-numeric:lining-nums} /* Boska 預設是高低不齊的舊式數字，日期和金額要等高才好讀 */
-  [data-theme=report] .facts dd{font-family:var(--sans);font-weight:700}
-  [data-theme=report] :is(.ledger,.facts,.hero,#drawer,.chips){font-variant-numeric:lining-nums tabular-nums}
-  [data-theme=report] .spine nav button[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
-  [data-theme=report] .strip{border:0}
-  [data-theme=report] .seg-ok{background:#2f7a4e}
-  [data-theme=report] .seg-wait{background:#e0a912}
-  [data-theme=report] .seg-late{background:#dc1928}
-  [data-theme=report] .seg-diff{background:#952625}
-  [data-theme=report] .legend i{border:0}
   :is([data-theme=clean],[data-theme=vivid]){--serif:var(--sans);--r:14px;--rb:9px}
   :is([data-theme=clean],[data-theme=vivid]) :is(h1,h2,.bar .shop){font-weight:900}
   :is([data-theme=clean],[data-theme=vivid]) .hero .big{letter-spacing:-.02em}
@@ -231,27 +216,33 @@
     .spine nav button,:is([data-theme=clean],[data-theme=vivid]) .spine nav button{position:relative;border-radius:0;padding:0;min-height:56px;text-align:center;font-size:14px}
     .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--red)}
     [data-theme=clean] .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--blue)}
-    [data-theme=report] .spine nav button[aria-current]{box-shadow:inset 0 3px 0 var(--red)}
     #nav button[data-n]:not([data-n=""])::after{position:absolute;top:4px;right:2px;margin:0;font-size:11px;padding:0 5px}
     .bar-cell{display:none}
-    svg.chart text{font-size:30px}
+    svg.chart text{font-size:14px}
   }
   /* 對帳表格在窄的地方改成一張訂單一張卡片：編號和判定在上面，金額一行一行列出來 */
   .sheet{container-type:inline-size}
   @container (max-width:620px){
     .ledger.cards thead{display:none}
-    .ledger.cards tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px 20px;padding:12px 2px;border-bottom:1px solid var(--rule)}
+    .ledger.cards tr{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:2px 20px;padding:12px 2px;border-bottom:1px solid var(--rule)}
     .ledger.cards td{border:0;padding:0;white-space:normal}
     .ledger.cards td:nth-child(2){justify-self:end;margin-bottom:4px}
+    .ledger.cards td:nth-child(3){white-space:nowrap}
     .ledger.cards td[data-l]{display:flex;justify-content:space-between;gap:8px;font-size:17px;font-weight:500;color:var(--ink)} /* 手機上數字要一眼看清楚 */
     .ledger.cards td:first-child .idlink{font-size:17px;font-weight:500}
     .ledger.cards td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:400}
     .ledger.cards td[data-l]:empty{display:none}
     .ledger.cards td.n1{border:0}
     .ledger.cards tbody tr:hover td{background:none}
+    #v-prod .ledger :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(7)){display:none}
+    #v-prod .ledger :is(th,td){padding-inline:6px}
+    #v-prod .ledger td.wrap{min-width:0}
+    #v-help .ledger thead{display:none}
+    #v-help .ledger tr{display:grid;justify-items:start;gap:4px;padding:14px 0;border-bottom:1px solid var(--rule)}
+    #v-help .ledger td{border:0;padding:0}
   }
-  .help dt{font-weight:700;margin-top:14px}
-  .help dd{margin:2px 0 0}
+  .qa summary{cursor:pointer;font-weight:700;padding:8px 0}
+  .qa p{margin:0 0 10px}
   .printonly{display:none}
   @media print{
     html[data-theme][data-mode]{--paper:#fff;--sheet:#fff;--soft:#f1f1f1;--ink:#111;--mute:#555;--rule:#ccc;--blue:#1d3f8f;--red:#b3261e;--green:#146c43;--amber:#7a5200}
@@ -286,6 +277,330 @@
     .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
     .bar.glass{background:var(--paper)}
     .spine nav.glass{background:var(--spine)}
+  }
+
+  /* ===== 印刷（預設）：和銷售頁同一張桌子，2026-12-23 起 =====
+     骨白桌面、一張張的紙、深褐墨；紅只給有問題的訂單和印章。
+     大標、大金額和印章用襯線體；內文、表格和手機卡片的數字用黑體：細的襯線數字放小了看不清楚。 */
+  [data-theme=report]{--paper:#ebe6db;--sheet:#fbf8f1;--soft:#f1ecdf;--ink:#2a1110;--mute:#6b524c;--rule:#d5cbba;
+    --blue:#2a1110;--on-blue:#fbf8f1;--red:#c2131f;--green:#2f6b48;--amber:#7f5200;--spine:#2a1110;--on-spine:#fbf8f1;--on-red:#fff;
+    --serif:"Boska","Noto Serif TC","Songti TC","PMingLiU",serif;--r:0;--rb:99px;
+    --desk:radial-gradient(90% 90% at 18% 8%,#f5f1e8 0,#ebe6db 48%,#dad2c2 100%);--slip:linear-gradient(160deg,#fffdf8,#f4efe4);--slip-line:#ddd3c3;--tint:rgba(42,17,16,.08);--hot:#dc1928;--on-hot:#fff;
+    --m:clamp(20px,4.4vw,72px);--side:max(var(--m),calc((100vw - 1480px)/2));--ease:cubic-bezier(.16,1,.3,1)}
+  [data-theme=report][data-mode=dark]{--paper:#1b100f;--sheet:#2e1c1a;--soft:#3a2522;--ink:#f1eadf;--mute:#c0ada3;--rule:#4a332e;
+    --blue:#f1eadf;--on-blue:#2a1110;--red:#ff7f73;--green:#6fce97;--amber:#f0c060;--spine:#120a09;--on-spine:#f1eadf;--on-red:#2a0d08;
+    --desk:radial-gradient(90% 90% at 18% 8%,#2c1a18 0,#1b100f 48%,#120a09 100%);--slip:linear-gradient(160deg,#38231f,#2a1816);--slip-line:#533a34;--tint:rgba(255,240,225,.12);--hot:#ff7f73;--on-hot:#2a0d08}
+  [data-theme=report] body{font-size:17px;line-height:1.75;letter-spacing:.01em;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+  [data-theme=report] .app{overflow-x:clip}
+  [data-theme=report] body::before{content:"";position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;background:var(--desk)}
+  [data-theme=report] ::selection{background:var(--ink);color:var(--sheet)}
+  [data-theme=report] :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  [data-theme=report] h1{font-size:clamp(40px,4.7vw,80px);line-height:1.14;letter-spacing:-.01em}
+  [data-theme=report] h2{font-size:clamp(27px,2.7vw,44px);line-height:1.24}
+  [data-theme=report] h3{font-size:16px;margin:28px 0 8px}
+  [data-theme=report] .small{font-size:15px}
+  [data-theme=report] .head{margin-bottom:clamp(20px,2.4vw,36px)}
+  [data-theme=report] .between{gap:16px 28px}
+
+  /* 按鈕、輸入欄 */
+  :where([data-theme=report]) button:where(:not(.idlink,.th,.strip button,.legend button)){min-height:46px;padding:0 22px;border:0;background:var(--tint);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .2s var(--ease),background .15s,color .15s}
+  [data-theme=report] button.primary{padding:0 28px}
+  [data-theme=report] button.quiet{min-width:44px;padding:0 2px;background:none;font-weight:500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+  [data-theme=report] .row:has(>.quiet){gap:4px 26px}
+  [data-theme=report] button.danger{background:color-mix(in srgb,var(--red) 11%,transparent)}
+  [data-theme=report] button:where(:not(.idlink,.th,.strip button,.legend button)):active{transform:scale(.97)}
+  [data-theme=report] :is(select,input,textarea):where(:not([type=checkbox])){min-height:48px;padding:8px 14px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:var(--sheet);font-size:17px}
+  [data-theme=report] select{appearance:none;padding-right:40px;background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a6f66' stroke-width='2.4'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center;text-overflow:ellipsis}
+  [data-theme=report] ::placeholder{color:var(--mute);opacity:1}
+  @media (hover:hover){
+    [data-theme=report] button.primary:hover{background:var(--hot);color:var(--on-hot)}
+    [data-theme=report] button:where(:not(.primary,.danger,.quiet,.idlink,.th,.strip button,.legend button)):hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+    [data-theme=report] :is(.idlink,.quiet,.legend button):hover{color:var(--red)}
+  }
+
+  /* 上方：電腦版是一條浮在桌面上的玻璃，品牌、分頁、匯入排成一列 */
+  [data-theme=report] #nav button{font-weight:500;background:none}
+  [data-theme=report] #nav button[aria-current]{font-weight:700;color:var(--ink);background:var(--tint);box-shadow:none}
+  [data-theme=report] .bar select{min-height:46px;border:0;border-radius:99px;background-color:transparent;font:500 16px var(--sans);padding-left:16px;max-width:190px}
+  [data-theme=report] .bar .shop{font-weight:700}
+  [data-theme=report] main{max-width:none;padding:0 var(--side) 40px}
+  [data-theme=report] .foot{display:block;margin:0;padding-top:20px;border-top:2px solid var(--rule);font-size:15px;color:var(--mute)}
+  .foot{display:none}
+  @media (min-width:761px){
+    [data-theme=report] .app{display:block}
+    [data-theme=report] .spine{position:fixed;z-index:20;inset:10px max(8px,calc(var(--side) - 24px)) auto;height:64px;flex-direction:row;align-items:center;gap:26px;padding:0 0 0 24px;border-radius:99px;color:var(--ink);background:none}
+    [data-theme=report] .spine::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--sheet) 46%,transparent);
+      -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.45),0 14px 34px -16px rgba(60,25,15,.4)}
+    [data-theme=report].refract .spine::before{-webkit-backdrop-filter:url(#lg) blur(12px) saturate(180%);backdrop-filter:url(#lg) blur(12px) saturate(180%)}
+    [data-theme=report][data-mode=dark] .spine::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1),0 14px 34px -16px rgba(0,0,0,.7)}
+    [data-theme=report] .brand{writing-mode:horizontal-tb;font-size:24px;letter-spacing:.08em;margin:0;padding:0;white-space:nowrap}
+    [data-theme=report] .spine nav{flex-direction:row;gap:2px;padding:0}
+    [data-theme=report] #nav button{border-radius:99px;padding:0 16px}
+    [data-theme=report] :is(.spine nav,.bar).glass{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    [data-theme=report] :is(.spine nav,.bar).glass::before,[data-theme=report] .spine-note{display:none}
+    [data-theme=report] .bar.glass{position:fixed;z-index:21;top:10px;right:calc(max(8px,calc(var(--side) - 24px)) + 9px);height:64px;margin:0;padding:0;gap:4px;border-radius:99px;flex-wrap:nowrap}
+    [data-theme=report] main{padding-top:126px}
+  }
+  @media (max-width:1239px){[data-theme=report] #fresh{display:none}}
+  /* 平板：欄距收緊；再窄就放不下一列，賣場和期間移到第二列 */
+  @media (min-width:761px) and (max-width:1139px){
+    [data-theme=report] .spine{gap:12px}
+    [data-theme=report] #nav button{padding:0 11px}
+    [data-theme=report] .bar select{max-width:136px}
+  }
+  @media (min-width:761px) and (max-width:929px){
+    [data-theme=report] .bar.glass{position:absolute;z-index:19;top:80px}
+    [data-theme=report] main{padding-top:172px}
+  }
+
+  /* 每一段直接放在桌面上，表格才是紙 */
+  [data-theme=report] .sheet{background:none;border:0;padding:0;margin:0 0 clamp(72px,8vw,128px)}
+  [data-theme=report] .roll{box-shadow:0 36px 44px -36px rgba(59,28,18,.62),-16px 24px 44px -30px rgba(59,28,18,.4)}
+  [data-theme=report] :is(.roll .scroll,.receipt){background:var(--slip);--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;-webkit-mask:var(--zz);mask:var(--zz)}
+  [data-theme=report] .roll .scroll{padding:8px clamp(14px,2.2vw,36px) 32px}
+  [data-theme=report] .ledger{font-size:16px;font-variant-numeric:lining-nums tabular-nums}
+  [data-theme=report] .ledger th{font-size:14px;padding:16px 12px 12px;border-bottom:2px solid var(--ink)}
+  [data-theme=report] .ledger td{padding:12px;border-bottom:1px solid var(--slip-line)}
+  [data-theme=report] .ledger tbody tr:last-child td{border-bottom:0}
+  [data-theme=report] .ledger tfoot td{border-bottom:0}
+  [data-theme=report] .ledger .n1{border-left:0}
+  [data-theme=report] .ledger tbody tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  @media (max-width:1139px){
+    [data-theme=report] .roll .scroll{padding-inline:14px}
+    [data-theme=report] .ledger{font-size:15px}
+    [data-theme=report] .ledger :is(th,td){padding-inline:6px}
+  }
+  [data-theme=report] .idlink{font-weight:500;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:5px}
+  [data-theme=report] .barline{height:10px}
+
+  /* 印章：和銷售頁同一顆。沒問題的只寫字，不蓋章 */
+  [data-theme=report] .stamp{border:0;padding:0;font-size:15px;font-weight:700}
+  [data-theme=report] .stamp.bad{font:900 15px/1.4 var(--serif);letter-spacing:.04em;border:3px double;border-radius:0;padding:1px 8px;box-shadow:none;transform:rotate(-4deg)}
+  [data-theme=report] .stamp.off{font-weight:400}
+  [data-theme=report] .chips{gap:8px;margin:26px 0 24px}
+  [data-theme=report] .chips button{min-height:44px;padding:0 18px;font-size:15px;font-variant-numeric:lining-nums tabular-nums}
+  [data-theme=report] .chips button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+
+  /* 提示：前面一顆圓點表示狀態 */
+  [data-theme=report] :is(#banner,.notice){position:relative;z-index:1;border:0;background:none;padding:0 0 0 26px;margin:0 0 28px}
+  [data-theme=report] :is(#banner,.notice)::before{content:"";position:absolute;left:0;top:calc(.875em - 6px);width:12px;height:12px;border-radius:50%;background:var(--dot,var(--green))}
+  [data-theme=report] :is(#banner,.notice):has(button)::before{top:17px}
+  [data-theme=report] #banner.bad{--dot:var(--red)}
+  [data-theme=report] .notice{--dot:#c48a0a}
+  [data-theme=report] .hero .notice{margin:28px 0 0}
+  [data-theme=report] #demoBar{margin:0 0 clamp(28px,3vw,44px)}
+  [data-theme=report] :is(#banner,.notice) button{margin-left:10px}
+
+  /* 桌上的訂單：做法和 index.html 相同。瀏覽器會先把立體的紙畫成圖再放大，所以先用 --k 倍的尺寸畫再縮回來，才不會糊 */
+  .desk{display:none}
+  [data-theme=report] .desk{display:block;position:absolute;inset:0;perspective:2100px;perspective-origin:40% 20%;overflow:hidden;pointer-events:none}
+  .plane{--u:calc(var(--k,1)*1px);position:absolute;width:0;height:0;transform-style:preserve-3d;transform:scale3d(calc(var(--s,1)/var(--k,1)),calc(var(--s,1)/var(--k,1)),calc(1/var(--k,1))) rotateX(50deg) rotateZ(-30deg)}
+  .slot{position:absolute;width:calc(168*var(--u));height:calc(226*var(--u));transform-style:preserve-3d;transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u))) rotate(calc(var(--r)*1deg))}
+  .slot::before{content:"";position:absolute;inset:calc(4*var(--u));background:#3b1c12;opacity:.2;filter:blur(calc(7*var(--u)));transform:translate(calc(-5*var(--u)),calc(7*var(--u)));transition:transform .8s var(--ease),opacity .6s}
+  .slip{position:absolute;inset:0;padding:calc(15*var(--u)) calc(15*var(--u)) 0;color:var(--ink);font:400 calc(12*var(--u))/1.45 var(--sans);pointer-events:auto;cursor:pointer;transform:translateZ(calc(var(--z,1)*var(--u)));transition:transform .8s var(--ease);
+    background:var(--slip);--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(12*var(--u)) 100%;-webkit-mask:var(--zz);mask:var(--zz)}
+  .slip .id{font-weight:500;letter-spacing:.03em;display:block;overflow:hidden;white-space:nowrap}
+  .slip .it{color:var(--mute);height:calc(36*var(--u));overflow:hidden;margin-top:calc(3*var(--u))}
+  .slip .due{display:block;font:400 calc(44*var(--u))/1 var(--serif);letter-spacing:-.03em;margin:calc(20*var(--u)) 0 calc(12*var(--u))}
+  .slip .v{border-top:calc(1*var(--u)) solid var(--slip-line);padding-top:calc(9*var(--u));display:flex;justify-content:space-between;font-weight:700;font-size:calc(13*var(--u));color:var(--green)}
+  .slot.wait .v{color:var(--amber)}.slot.bad .v{color:var(--red)}
+  .slip .mark{position:absolute;right:calc(12*var(--u));bottom:calc(19*var(--u));color:var(--hot);border:calc(4*var(--u)) double;padding:calc(3*var(--u)) calc(9*var(--u));font:900 calc(23*var(--u))/1.25 var(--serif);transform:rotate(-9deg);white-space:nowrap}
+  .slot.bad .it{height:calc(18*var(--u))}
+  .slot.bad .due{margin:calc(12*var(--u)) 0 calc(9*var(--u))}
+  .slot.bad{--z:120}
+  .slot.bad::before{transform:translate(calc(-52*var(--u)),calc(72*var(--u)));filter:blur(calc(24*var(--u)));opacity:.3}
+  .seal{position:absolute;left:calc(-250*var(--u));top:calc(-120*var(--u));transform:translateZ(calc(150*var(--u))) rotate(-9deg);color:var(--hot);border:calc(14*var(--u)) double;padding:calc(10*var(--u)) calc(34*var(--u));font:900 calc(104*var(--u))/1.3 var(--serif);white-space:nowrap}
+  @media (hover:hover){.slot:hover{--z:70}.slot:hover::before{transform:translate(calc(-32*var(--u)),calc(44*var(--u)));opacity:.27}.slot.bad:hover{--z:185}}
+  .intro .slip{animation:drop .8s var(--ease) calc(var(--i)*62ms) backwards}
+  .intro .slot::before{animation:land .6s calc(var(--i)*62ms) backwards}
+  @keyframes drop{from{opacity:0;transform:translateZ(calc(460*var(--u)))}}
+  @keyframes land{from{opacity:0}}
+
+  /* 總覽 */
+  [data-theme=report] .lead{position:relative;margin:0 calc(var(--side)*-1);padding:clamp(4px,2.4vh,28px) var(--side) clamp(30px,3vw,48px)}
+  [data-theme=report] .lead>:not(.desk){position:relative;z-index:1;pointer-events:none}
+  [data-theme=report] .hero h1{font-size:clamp(40px,6vw,104px)}
+  [data-theme=report] .hero .desk{top:-200px;--f:linear-gradient(104deg,#0000 33%,#000 52%);--g:linear-gradient(#0000 10%,#000 24% 84%,#0000);-webkit-mask:var(--f),var(--g);-webkit-mask-composite:source-in;mask:var(--f),var(--g);mask-composite:intersect}
+  [data-theme=report] .hero .plane{left:74%;top:60%}
+  [data-theme=report] .hero h1 span{display:block}
+  .also{margin:12px 0 0;color:var(--mute)}
+  .also+.total{margin-top:14px}
+  [data-theme=report] .also{font-size:18px;font-weight:500}
+  [data-theme=report] .total{margin-top:clamp(36px,4.6vw,76px)}
+  [data-theme=report] .also+.total{margin-top:clamp(20px,1.9vw,36px)}
+  [data-theme=report] .hero .big{font:400 clamp(72px,9vw,168px)/1 var(--serif);letter-spacing:-.045em;margin:4px 0 0}
+  [data-theme=report] .hero .label{font-weight:500;color:var(--ink)}
+  @media (min-width:761px) and (max-width:1139px){
+    [data-theme=report] .hero .desk{top:-30px;--f:linear-gradient(104deg,#0000 42%,#000 58%)}
+    [data-theme=report] .hero .plane{left:80%;top:54%}
+  }
+  [data-theme=report] .strip{height:44px;gap:4px;border:0;background:none;margin:0}
+  [data-theme=report] .strip button{border:0;padding:14px 0;background-clip:content-box}
+  [data-theme=report] .strip .seg-ok{background-color:#2f7a4e}
+  [data-theme=report] .seg-ok{background:#2f7a4e}
+  [data-theme=report] .seg-ack{background:#8fb39c}
+  [data-theme=report] .seg-wait{background:#d79a12}
+  [data-theme=report] .seg-late{background:#dc1928}
+  [data-theme=report] .seg-diff{background:#8f1f22}
+  [data-theme=report][data-mode=dark] .seg-late{background:#ff6b61}
+  [data-theme=report][data-mode=dark] .seg-diff{background:#b14a46}
+  [data-theme=report] .seg-none{background:color-mix(in srgb,var(--ink) 22%,transparent)}
+  [data-theme=report] .legend i{border:0;border-radius:50%}
+  [data-theme=report] .hero .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px clamp(20px,2.6vw,44px);margin-top:14px}
+  [data-theme=report] .hero .legend button{border-radius:0;display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;width:100%;padding:0;text-align:left;font-size:16px;font-weight:500}
+  [data-theme=report] .hero .legend b{grid-row:2;grid-column:1/-1;font:500 clamp(40px,3.7vw,62px)/1.15 var(--serif);font-variant-numeric:lining-nums;letter-spacing:-.03em}
+  [data-theme=report] .facts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:32px clamp(20px,2.6vw,44px);border:0}
+  [data-theme=report] .facts div{border:0;border-top:2px solid var(--rule);padding:14px 0 0}
+  [data-theme=report] .facts dt{font-size:16px}
+  [data-theme=report] .facts dd{font:500 clamp(34px,2.8vw,46px)/1.3 var(--serif);letter-spacing:-.02em}
+  [data-theme=report] .facts dd small{font-size:16px;letter-spacing:0}
+
+  /* 還沒有資料時的首頁：左邊三步驟，右邊放報表的地方 */
+  .papers{display:none}
+  [data-theme=report] .drop{border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);border-radius:0;padding:clamp(32px,4vw,56px) 20px;transition:background .3s,border-color .3s}
+  [data-theme=report] .drop p{margin-bottom:20px}
+  [data-theme=report] .drop p b{font-size:clamp(20px,1.7vw,26px);line-height:1.5}
+  [data-theme=report] body.drag .drop{border:2px solid var(--ink);background:var(--slip)}
+  [data-theme=report] .steps{display:block;margin:clamp(28px,3.4vw,52px) 0 0}
+  [data-theme=report] .steps li{border-top:2px solid var(--rule);padding:16px 0 18px;display:grid;grid-template-columns:52px 1fr;align-items:baseline}
+  [data-theme=report] .steps li::before{font:400 34px/1 var(--serif);color:var(--ink);margin:0}
+  [data-theme=report] .steps b{font-size:clamp(20px,1.6vw,25px);line-height:1.45}
+  [data-theme=report] .steps .mute{grid-column:2}
+  @media (min-width:1000px){
+    [data-theme=report] .start{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 clamp(40px,6vw,110px);align-items:stretch}
+  }
+  [data-theme=report] .start{padding-top:clamp(12px,3vh,48px)}
+  [data-theme=report] .start .chips{margin:26px 0 0}
+  [data-theme=report] .start .drop{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(440px,64vh,680px)}
+  [data-theme=report] .start .papers{display:block;position:absolute;inset:0 0 150px;perspective:1500px;pointer-events:none}
+  [data-theme=report] .papers .plane{left:50%;top:54%}
+  .papers .slot{width:calc(200*var(--u));height:calc(268*var(--u));transition:transform .7s var(--ease)}
+  .papers .slip{pointer-events:none;padding:calc(20*var(--u));font-size:calc(17*var(--u));font-weight:700}
+  .papers .slip i{display:block;height:calc(150*var(--u));margin-top:calc(16*var(--u));opacity:.32;background:repeating-linear-gradient(currentColor 0 calc(1.5*var(--u)),#0000 0 calc(25*var(--u)))}
+  .papers .pay .slip{background:#2a1110;color:#fbf8f1}
+  .papers .slot{--z:90}
+  .papers .slot::before{transform:translate(calc(-40*var(--u)),calc(54*var(--u)));filter:blur(calc(20*var(--u)));opacity:.28}
+  body.drag .papers .slot{--z:14}
+  body.drag .papers .slot::before{transform:translate(calc(-8*var(--u)),calc(11*var(--u)));filter:blur(calc(9*var(--u)))}
+
+  /* 設定和說明：左邊標題、右邊內容，和銷售頁的常見問題同一種排法 */
+  [data-theme=report] :is(#v-set,#v-help) .sheet{border-top:2px solid var(--rule);padding-top:clamp(24px,2.6vw,40px);margin-bottom:clamp(44px,5vw,80px)}
+  [data-theme=report] :is(#v-set,#v-help) .sheet:first-child{border-top:0;padding-top:0}
+  @media (min-width:1000px){
+    [data-theme=report] :is(#v-set,#v-help) .sheet{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);column-gap:clamp(32px,5vw,90px);align-items:start}
+    [data-theme=report] :is(#v-set,#v-help) .sheet>*{grid-column:2;min-width:0}
+    [data-theme=report] :is(#v-set,#v-help) .sheet>h1{grid-column:1/-1}
+    [data-theme=report] :is(#v-set,#v-help) .sheet>h2{grid-column:1;grid-row:span 20;position:sticky;top:112px}
+  }
+  [data-theme=report] :is(#v-set,#v-help) .steps{margin-top:0}
+  [data-theme=report] .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 24px;margin:0}
+  [data-theme=report] .field{gap:8px;font-size:15px}
+  [data-theme=report] .qa{border-top:2px solid var(--rule)}
+  [data-theme=report] .qa:last-child{border-bottom:2px solid var(--rule)}
+  [data-theme=report] .qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:68px;padding:12px 0;font-weight:700;font-size:clamp(18px,1.4vw,22px);line-height:1.45}
+  [data-theme=report] .qa summary::-webkit-details-marker{display:none}
+  [data-theme=report] .qa summary::after{content:"";flex:none;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) 50%/100% 2.5px no-repeat,linear-gradient(currentColor,currentColor) 50%/2.5px 100% no-repeat;transition:transform .3s var(--ease)}
+  [data-theme=report] .qa[open] summary::after{transform:rotate(45deg)}
+  [data-theme=report] .qa p{max-width:38em;padding:0 40px 24px 0;margin:0}
+
+  /* 月報的圖 */
+  [data-theme=report] svg.chart{max-width:none;margin:0 0 10px}
+  [data-theme=report] .c-got{fill:#2f7a4e}
+  [data-theme=report] svg.chart text{font-size:13px;fill:var(--ink)}
+
+  /* 訂單明細：一張放大的收據；匯入確認：一張大紙 */
+  [data-theme=report] dialog{border:0;background:var(--paper);box-shadow:0 40px 90px -30px rgba(42,17,16,.6)}
+  [data-theme=report] dialog::backdrop{background:rgba(42,17,16,.5)}
+  [data-theme=report] #drawer{--pad:clamp(20px,3vw,36px);--foot:var(--paper);width:min(520px,100vw);height:100dvh;max-height:100dvh;padding:22px var(--pad) var(--pad);background:var(--desk)}
+  [data-theme=report] #drawer h2{font-size:22px;font-family:var(--sans);font-weight:700}
+  [data-theme=report] .receipt{position:relative;padding:22px 28px 34px;margin:14px 0 18px;--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/20px 100%}
+  [data-theme=report] .receipt .sum{display:block;font:400 clamp(68px,18vw,88px)/1 var(--serif);letter-spacing:-.045em;margin:18px 0 14px}
+  [data-theme=report] .receipt .stamp{position:absolute;right:22px;top:24px;font-size:26px;border:4px double;padding:3px 12px;transform:rotate(-9deg)}
+  [data-theme=report] .receipt :is(.what,.when){max-width:calc(100% - 150px)}
+  [data-theme=report] .receipt .what{font-weight:700}
+  [data-theme=report] #drawer :is(dt,dd){padding:6px 0;border-bottom:0;border-top:1px solid var(--slip-line)}
+  [data-theme=report] #drawer .total :is(dt,dd){border-bottom:0;border-top:2px solid var(--ink)}
+  [data-theme=report] #drawer dl{margin:0;font-size:16px}
+  /* 按鈕停在視窗下緣，內容再長也不用捲到底才按得到 */
+  [data-theme=report] dialog .actions{position:sticky;z-index:1;bottom:calc(var(--pad)*-1);margin:0 calc(var(--pad)*-1) calc(var(--pad)*-1);padding:26px var(--pad) 22px;background:linear-gradient(#0000,var(--foot) 40%)}
+  [data-theme=report] #drawer textarea{min-height:60px}
+  [data-theme=report] #drawer .actions button{flex:1;min-height:54px;font-size:18px}
+  .receipt .sum{display:none}
+  [data-theme=report] #dlg{--pad:clamp(22px,3.4vw,48px);--foot:var(--sheet);width:min(1080px,94vw);border-radius:0;padding:var(--pad);background:var(--slip)}
+  [data-theme=report] .stage{border-top:2px solid var(--ink);padding:22px 0 6px;margin-top:26px}
+  [data-theme=report] .stage .grid{margin:14px 0 18px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  [data-theme=report] .stage .notice{margin-top:14px!important}
+  [data-theme=report] .stage details{padding:6px 0}
+  [data-theme=report] .stage summary{cursor:pointer;font-weight:500}
+  [data-theme=report] .fees{font-size:15px;gap:8px 14px}
+  [data-theme=report] #dlg .roll{box-shadow:none}
+  [data-theme=report] #dlg .roll .scroll{background:none;-webkit-mask:none;mask:none;padding:0}
+  @media (prefers-reduced-motion:no-preference){
+    [data-theme=report] main>section:not([hidden]){animation:rise .6s var(--ease)}
+    [data-theme=report] #drawer[open]{animation:slide .5s var(--ease)}
+    [data-theme=report] #dlg[open]{animation:rise .5s var(--ease)}
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+  @keyframes slide{from{opacity:0;transform:translateX(60px)}}
+  @media (prefers-reduced-motion:reduce){[data-theme=report] *,[data-theme=report] ::before{animation:none!important;transition:none!important}}
+
+  /* 手機：上面一條玻璃放賣場、期間、匯入；分頁固定在底部 */
+  @media (max-width:760px){
+    [data-theme=report] body{font-size:16px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+    [data-theme=report] h1{font-size:min(10.6vw,68px)}
+    [data-theme=report] .spine{background:none;color:var(--ink);padding:14px var(--m) 4px}
+    [data-theme=report] .brand{font-size:22px;letter-spacing:.08em}
+    [data-theme=report] .bar.glass{top:8px;margin:6px 10px 0;padding:5px 5px 5px 6px;border-radius:99px;flex-wrap:nowrap;gap:4px;background:color-mix(in srgb,var(--sheet) 46%,transparent)}
+    [data-theme=report] .bar .row{flex-wrap:nowrap;gap:4px;min-width:0}
+    [data-theme=report] .bar select{padding:0 32px 0 12px;background-position:right 11px center;max-width:34vw}
+    [data-theme=report] .bar button.primary{padding:0 16px}
+    [data-theme=report] .spine nav.glass{background:color-mix(in srgb,var(--sheet) 58%,transparent);border-radius:99px;padding:5px}
+    [data-theme=report] .spine nav.glass button{border-radius:99px;min-height:50px;font-size:15px;color:var(--ink)}
+    [data-theme=report] #nav button[aria-current],[data-theme=report] .spine nav.glass button[aria-current]{background:var(--ink);color:var(--sheet)}
+    [data-theme=report] :is(#banner,.notice) button.quiet{margin-left:0}
+    [data-theme=report] :is(#banner,.notice):has(button)::before{top:calc(.875em - 6px)}
+    [data-theme=report] .between>.row{width:100%}
+    [data-theme=report] #q{flex:1 1 100%}
+    [data-theme=report] .row:has(>.quiet){gap:4px 20px}
+    [data-theme=report] #v-recon .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px calc(var(--side)*-1) 24px;padding:4px var(--side)}
+    [data-theme=report] #v-recon .chips button{flex:none}
+    [data-theme=report] main{padding-top:30px}
+    [data-theme=report] .sheet{margin-bottom:64px}
+    [data-theme=report] .lead{display:flex;flex-direction:column;padding-block:0}
+    [data-theme=report] .hero h1{font-size:min(11vw,68px)}
+    [data-theme=report] .total{margin-top:20px}
+    [data-theme=report] .hero .big{font-size:min(20vw,96px)}
+    [data-theme=report] .hero .desk{order:1;position:relative;inset:auto;height:300px;margin:0 calc(var(--side)*-1);flex:none;--f:linear-gradient(#0000,#000 16% 84%,#0000);--g:linear-gradient(#000,#000)}
+    [data-theme=report] .hero .plane{left:56%;top:52%}
+    [data-theme=report] .hero .legend{display:block;margin-top:10px}
+    [data-theme=report] .hero .legend button{grid-template-columns:14px 1fr auto auto;align-items:center;min-height:60px;border-top:2px solid var(--rule)}
+    [data-theme=report] .hero .legend b{grid-row:auto;grid-column:auto;font:700 21px/1.2 var(--sans);letter-spacing:0}
+    [data-theme=report] .hero .legend .mute{min-width:3em;text-align:right}
+    [data-theme=report] .facts{grid-template-columns:1fr 1fr;gap:24px 20px}
+    [data-theme=report] .facts dd{font-size:34px}
+    [data-theme=report] .grid{grid-template-columns:minmax(0,1fr)}
+    [data-theme=report] :is(#v-set,#v-help) h2{margin-bottom:20px}
+    [data-theme=report] .start .drop{min-height:470px;margin-top:36px}
+    [data-theme=report] .receipt{padding:24px 22px 38px}
+  }
+  /* 手機上一張訂單就是一張紙 */
+  @container (max-width:620px){
+    [data-theme=report] .roll:has(.cards){box-shadow:none}
+    [data-theme=report] .roll:has(.cards) .scroll{background:none;-webkit-mask:none;mask:none;padding:0;overflow:visible}
+    [data-theme=report] .ledger.cards tr{background:var(--slip);--zz:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;-webkit-mask:var(--zz);mask:var(--zz);padding:16px 18px 26px;margin-bottom:12px;border:0;gap:4px 18px}
+    [data-theme=report] .ledger.cards td{padding:0;border:0}
+    [data-theme=report] .ledger.cards td.red{color:var(--red)}
+  }
+  [data-theme=report] :is(h1,.big,.facts dd,.sum,.slip .due),[data-theme=report] .steps li::before{font-variant-numeric:lining-nums}
+  @media print{
+    html[data-theme=report][data-mode]{--blue:#111}
+    [data-theme=report] body::before,[data-theme=report] :is(.desk,.foot){display:none!important}
+    [data-theme=report] body{background:#fff}
+    [data-theme=report] .printonly{font:500 15px/2 var(--sans);letter-spacing:0}
+    [data-theme=report] :is(main,.hero){padding:0;margin:0}
+    [data-theme=report] :is(.roll,.roll .scroll){background:none;box-shadow:none;-webkit-mask:none;mask:none;padding:0}
+    [data-theme=report] .ledger{font-size:12px}
+    [data-theme=report] h1{font-size:28px}
   }
 </style>
 <script src="xlsx.full.min.js"></script>
@@ -324,20 +639,21 @@
     </header>
     <main>
       <div id="banner" role="status" aria-live="polite"></div>
-      <div id="demoBar" class="notice" style="margin:0 0 16px" hidden>這些是示範資料，不是你的帳。 <button class="quiet" data-act="endDemo">清掉，開始用我的報表</button></div>
+      <div id="demoBar" class="notice" hidden>這些是示範資料，不是你的帳。 <button class="quiet" data-act="endDemo">清掉，開始用我的報表</button></div>
       <section id="v-home"></section>
       <section id="v-recon" hidden></section>
       <section id="v-month" hidden></section>
       <section id="v-prod" hidden></section>
       <section id="v-set" hidden></section>
       <section id="v-help" hidden></section>
+      <p class="foot">資料只存在這台電腦，不會上傳。</p>
     </main>
   </div>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgT">
   <form method="dialog">
-    <h2 id="dlgT">確認匯入內容</h2>
+    <h2 id="dlgT" tabindex="-1" autofocus>確認匯入內容</h2>
     <p class="mute small">欄位是自動判斷的，不對的話在這裡改。改過一次會記住，下次不用再選。</p>
     <div id="staged"></div>
     <div class="row actions"><button value="cancel" class="quiet">取消</button><button value="ok" class="primary">匯入</button></div>
@@ -764,10 +1080,33 @@ function refresh() {
 function render() {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-' + UI.view;
   for (const b of document.querySelectorAll('#nav button')) b.dataset.v === UI.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  VIEWS[UI.view]();
+  VIEWS[UI.view](); fitDesk();
 }
 
-const dropHtml = extra => `<div class="drop"><p><b>把報表檔案拖到這裡</b><br><span class="mute">訂單報表和進帳報表可以一起丟，會自動分辨。支援 .xlsx 和 .csv。</span></p>
+// 桌上的訂單（只有「印刷」外觀會顯示）：有問題的放在看得到的位置，點一張看明細。鍵盤和報讀軟體用下面的表格
+const SPOT = [24, 26, 33, 36, 45, 43, 52, 35, 54, 15];
+function slipHtml(r, i) {
+  const x = i % 10, y = i / 10 | 0, bad = PROBLEM.has(r.verdict), off = `${r.diff < 0 ? '少' : '多'}${general() ? '收' : '撥'} ${money(Math.abs(r.diff))}`;
+  return `<div class="slot ${stampCls(r.verdict)}" style="--x:${(x - 5) * 194 + (i * 37 % 9 - 4)};--y:${(y - 3.5) * 258 + (i * 53 % 11 - 5)};--r:${((i * 29 % 7 - 3) * .55).toFixed(2)};--i:${x + y}"><div class="slip" data-act="open" data-id="${esc(r.id)}">
+    <span class="id">${esc(r.id)}</span><div class="it">${esc(r.items.map(([n, q]) => q > 1 ? `${n} ×${q}` : n).join('、') || r.status)}</div><span class="due">${money(r.unknown ? r.got : r.due)}</span>
+    <div class="v"><span>${r.verdict}</span><span>${r.got === null ? esc(r.date.slice(5).replace('-', '/')) : money(r.got)}</span></div>${bad ? `<b class="mark">${{ '逾期未入帳': '沒入帳', '金額不符': off }[r.verdict] || r.verdict}</b>` : ''}</div></div>`;
+}
+function deskHtml(rows, checked) {
+  const bad = rows.filter(r => PROBLEM.has(r.verdict)).slice(0, SPOT.length), rest = rows.filter(r => !r.cancelled && !PROBLEM.has(r.verdict));
+  const at = bad.map((r, i) => [r, SPOT[i]]), far = i => Math.hypot(i % 10 - 4.5, (i / 10 | 0) - 3.2);
+  const free = [...Array(70).keys()].filter(i => !SPOT.slice(0, bad.length).includes(i)).sort((a, b) => far(a) - far(b));
+  rest.slice(0, free.length).forEach((r, i) => at.push([r, free[i]]));
+  return `<div class="desk" aria-hidden="true"><div class="plane">${at.map(([r, i]) => slipHtml(r, i)).join('')}${checked && !bad.length && rest.length ? '<b class="seal">對過了</b>' : ''}</div></div>`;
+}
+// 桌子跟著視窗縮放。--k 是紙先畫大幾倍，上限照螢幕密度算，免得高解析度螢幕上幾十張大圖吃光記憶體
+function fitDesk() {
+  const w = innerWidth, s = w <= 760 ? Math.min(1, Math.max(.62, w / 640)) : Math.max(w / 1440, .84);
+  for (const p of document.querySelectorAll('.plane')) { p.style.setProperty('--s', s.toFixed(3)); p.style.setProperty('--k', Math.max(1, Math.min(1.6 * s, 3.4 / devicePixelRatio)).toFixed(2)); }
+}
+addEventListener('resize', fitDesk);
+const papersHtml = () => `<div class="papers" aria-hidden="true"><div class="plane"><div class="slot" style="--x:-225;--y:-150;--r:-3"><div class="slip">訂單報表<i></i></div></div><div class="slot pay" style="--x:10;--y:-118;--r:4"><div class="slip">進帳報表<i></i></div></div></div></div>`;
+
+const dropHtml = (extra, art = '') => `<div class="drop">${art}<p><b>把報表檔案拖到這裡</b><br><span class="mute">訂單報表和進帳報表可以一起丟，會自動分辨。支援 .xlsx 和 .csv。</span></p>
   <div class="row" style="justify-content:center"><button class="primary" data-act="pick">選擇檔案</button>${extra}</div></div>`;
 
 function tableHead(sortable) {
@@ -784,10 +1123,11 @@ function rowHtml(r) {
     <td class="n n1" data-l="訂單金額">${r.unknown ? '' : money(r.total)}</td><td class="n" data-l="扣項">${r.unknown ? '' : money(r.fee)}</td><td class="n" data-l="應收">${r.unknown ? '' : money(r.due)}</td>
     <td class="n" data-l="實收">${r.got === null ? '' : money(r.got)}</td><td class="n ${r.diff && Math.abs(r.diff) > DB.tol ? 'red' : ''}" data-l="差額">${r.diff === null ? '' : signed(r.diff)}</td></tr>`;
 }
-const ledger = (rows, sortable) => `<div class="scroll"><table class="ledger cards">${tableHead(sortable)}<tbody>${rows.map(rowHtml).join('')}</tbody></table></div>`;
+const roll = table => `<div class="roll"><div class="scroll">${table}</div></div>`;
+const ledger = (rows, sortable) => roll(`<table class="ledger cards">${tableHead(sortable)}<tbody>${rows.map(rowHtml).join('')}</tbody></table>`);
 
 function monthChart(list) {
-  const W = 720, H = 170, left = 8, max = Math.max(1, ...list.map(x => Math.max(x[1].due, x[1].got))), bw = (W - left) / list.length, w = Math.min(36, bw * 0.36);
+  const W = innerWidth > 760 ? 720 : 350, H = 170, left = 8, max = Math.max(1, ...list.map(x => Math.max(x[1].due, x[1].got))), bw = (W - left) / list.length, w = Math.min(36, bw * 0.36);
   return `<svg class="chart" viewBox="0 0 ${W} ${H + 48}" role="img" aria-label="每月應收和已入帳的長條圖">${list.map(([m, s], i) => {
     const x = left + i * bw, h1 = s.due / max * (H - 4), h2 = Math.max(0, s.got) / max * (H - 4);
     return `<rect class="c-due" x="${x + 1}" y="${H - h1}" width="${w}" height="${h1}"><title>${m} 應收 ${money(s.due)}</title></rect>
@@ -816,19 +1156,21 @@ const VIEWS = {
   home() {
     const el = $('#v-home');
     if (!ROWS.length) {
-      el.innerHTML = `<div class="sheet"><h1>先把報表放進來</h1>
-        ${useSwitch()}${steps()}
-        ${dropHtml('<button data-act="sample">先用範例資料看看</button>')}</div>`;
+      el.innerHTML = `<div class="sheet start"><div><h1>先把報表放進來</h1>
+        ${useSwitch()}${steps()}</div>
+        ${dropHtml('<button data-act="sample">先用範例資料看看</button>', papersHtml())}</div>`;
       return;
     }
-    const rows = inPeriod(), s = summarize(rows, DB.cost), probs = rows.filter(r => PROBLEM.has(r.verdict));
+    const rows = inPeriod(), s = summarize(rows, DB.cost), probs = rows.filter(r => PROBLEM.has(r.verdict)), lost = probs.filter(r => r.unknown).length, bad = probs.length - lost;
     const noPay = !Object.keys(DB.payouts).length, segs = SEG.filter(([v]) => s.by[v] && s.by[v].due > 0), intro = UI.intro;
     UI.intro = false;
     const sp = UI.period ? summarize(ROWS.filter(r => r.date.startsWith(prevMonth(UI.period))), DB.cost) : null;
     el.innerHTML = `
-      <div class="sheet hero">
-        <p class="label">${UI.period || '全部期間'}的應收款，共 ${s.orders} 張訂單</p>
-        <p class="big">${money(s.due)}</p>
+      <div class="sheet hero${intro ? ' intro' : ''}">
+        <div class="lead">${deskHtml(rows, !noPay)}
+        <h1><span>${s.orders.toLocaleString('en-US')} 張訂單，</span><span>${noPay ? '還沒對帳。' : bad ? bad + ' 張有問題。' : lost ? lost + ' 筆要處理。' : s.pendingN || !s.orders ? '沒有要處理的。' : '都對上了。'}</span></h1>
+        ${lost ? `<p class="also">${bad ? '另有 ' : ''}${lost} 筆入帳查無訂單。</p>` : ''}
+        <div class="total"><p class="label">${UI.period || '全部期間'}的應收款</p><p class="big">${money(s.due)}</p></div></div>
         ${segs.length ? `<div class="strip${intro ? ' intro' : ''}">${segs.map(([v, c, label], i) =>
           `<button class="seg-${c}" style="flex:${s.by[v].due} 1 0px;animation-delay:${i * 90}ms" data-act="go" data-v="recon" data-f="${v}" title="${label} ${money(s.by[v].due)}" aria-label="${label} ${money(s.by[v].due)}，${s.by[v].n} 張"></button>`).join('')}</div>
         <ul class="legend">${segs.map(([v, c, label]) =>
@@ -836,7 +1178,7 @@ const VIEWS = {
         ${noPay ? '<p class="notice">還沒匯入進帳報表，所以目前只有訂單統計。把進帳報表拖進來就會開始對帳。</p>' : ''}
       </div>
       <div class="sheet">
-        <div class="row between head"><h2>${probs.length ? `要處理 <span class="red">${probs.length}</span> 筆` : '要處理的訂單'}</h2>
+        <div class="row between head"><h2>要處理的訂單</h2>
           ${probs.length > 5 ? '<button data-act="go" data-v="recon" data-f="problems">看全部</button>' : ''}</div>
         ${probs.length ? ledger(probs.slice(0, 5), false) : `<p class="${noPay ? 'mute' : 'green'}">${noPay ? '匯入進帳報表後，有問題的訂單會列在這裡。' : '這段期間的帳都對上了。'}</p>`}
       </div>
@@ -880,10 +1222,10 @@ const VIEWS = {
       <td class="n">${money(T.due)}</td>${hasCost() ? `<td class="n">${money(T.cost)}</td><td class="n">${money(T.profit)}</td>` : ''}<td class="n">${money(T.got)}</td><td class="n">${money(T.pendingAmt + T.lateAmt)}</td><td class="n">${T.problems}</td></tr></tfoot>`;
     $('#v-month').innerHTML = `<div class="sheet"><div class="row between head"><h1>月報<span class="printonly">，${esc(DB.shop)}，列印於 ${isoDate(new Date())}</span></h1><div class="row"><button class="quiet" data-act="print">列印</button><button class="quiet" data-act="exportMonth">匯出 Excel</button></div></div>
       ${MONTHS.length ? `${dated.length ? monthChart(dated) + '<ul class="legend small" style="margin-bottom:18px"><li class="row"><i class="c-swatch" style="border:1.5px solid var(--blue)"></i>應收</li><li class="row"><i class="seg-ok"></i>已入帳</li></ul>' : ''}
-        <div class="scroll"><table class="ledger"><thead><tr><th>月份</th><th class="n">訂單</th><th class="n n1">營業額</th><th class="n">扣項</th><th class="n">佔比</th><th class="n">應收</th>${hasCost() ? '<th class="n">商品成本</th><th class="n">毛利</th>' : ''}<th class="n">已入帳</th><th class="n">未入帳</th><th class="n">要處理</th></tr></thead><tbody>
+        <div class="roll"><div class="scroll"><table class="ledger"><thead><tr><th>月份</th><th class="n">訂單</th><th class="n n1">營業額</th><th class="n">扣項</th><th class="n">佔比</th><th class="n">應收</th>${hasCost() ? '<th class="n">商品成本</th><th class="n">毛利</th>' : ''}<th class="n">已入帳</th><th class="n">未入帳</th><th class="n">要處理</th></tr></thead><tbody>
         ${MONTHS.map(([m, s]) => `<tr><td>${m}</td><td class="n">${s.orders}</td><td class="n n1">${money(s.revenue)}</td>
           <td class="n">${money(s.fee)}</td><td class="n">${s.revenue ? (s.fee / s.revenue * 100).toFixed(1) + '%' : ''}</td><td class="n">${money(s.due)}</td>${hasCost() ? `<td class="n">${money(s.cost)}</td><td class="n">${money(s.profit)}</td>` : ''}<td class="n">${money(s.got)}</td>
-          <td class="n">${money(s.pendingAmt + s.lateAmt)}</td><td class="n ${s.problems ? 'red' : ''}">${s.problems}</td></tr>`).join('')}</tbody>${totalRow}</table></div>
+          <td class="n">${money(s.pendingAmt + s.lateAmt)}</td><td class="n ${s.problems ? 'red' : ''}">${s.problems}</td></tr>`).join('')}</tbody>${totalRow}</table></div></div>
         <p class="mute small" style="margin-top:14px">月份依訂單成立日期歸屬，不受右上角的期間篩選影響。</p>` : '<p class="mute">匯入報表後，這裡會列出每個月的營業額和入帳狀況。</p>'}</div>`;
   },
 
@@ -894,11 +1236,11 @@ const VIEWS = {
     const list = [...by].sort((a, b) => b[1].q - a[1].q), max = Math.max(1, ...list.map(x => x[1].q)), all = list.reduce((s, x) => s + x[1].q, 0);
     $('#v-prod').innerHTML = `<div class="sheet"><h1 class="head">商品銷量${UI.period ? '，' + UI.period : ''}</h1>
       ${list.length ? `<p id="costSum" class="notice" style="margin:0 0 16px"></p>
-        <div class="scroll"><table class="ledger"><thead><tr><th>商品</th><th class="n n1">賣出數量</th><th class="bar-cell"><span class="sr">數量比例</span></th><th class="n">佔比</th><th class="n">訂單數</th><th class="n">單位成本</th><th class="n">成本小計</th></tr></thead><tbody>
+        <div class="roll"><div class="scroll"><table class="ledger"><thead><tr><th>商品</th><th class="n n1">賣出數量</th><th class="bar-cell"><span class="sr">數量比例</span></th><th class="n">佔比</th><th class="n">訂單數</th><th class="n">單位成本</th><th class="n">成本小計</th></tr></thead><tbody>
         ${list.slice(0, 100).map(([name, p]) => `<tr><td class="wrap">${esc(name)}</td><td class="n n1">${p.q}</td><td class="bar-cell"><div class="barline" style="width:${p.q / max * 100}%"></div></td>
           <td class="n">${(p.q / all * 100).toFixed(1)}%</td><td class="n">${p.n}</td>
           <td class="n"><input class="cost" type="number" min="0" step="any" aria-label="${esc(name)} 的單位成本" data-cost="${esc(name)}" data-q="${p.q}" value="${DB.cost[name] ?? ''}"></td>
-          <td class="n sub">${DB.cost[name] ? money(DB.cost[name] * p.q) : ''}</td></tr>`).join('')}</tbody></table></div>
+          <td class="n sub">${DB.cost[name] ? money(DB.cost[name] * p.q) : ''}</td></tr>`).join('')}</tbody></table></div></div>
         <p class="mute small" style="margin-top:14px">不含已取消的訂單。毛利是應收減商品成本，不含包材和運費。${list.length > 100 ? '只列出前 100 項。' : ''}</p>` : '<p class="mute">訂單報表裡沒有商品欄位，或是還沒有資料。</p>'}</div>`;
     if (list.length) costLine();
   },
@@ -909,7 +1251,7 @@ const VIEWS = {
       <div class="sheet"><h1 class="head">說明</h1><h2>怎麼開始</h2>${steps()}
         <p class="mute">之後每週或每月重複一次就好。同一份報表匯入兩次不會重複計算，日期範圍重疊也沒關係。</p></div>
       <div class="sheet"><h2 class="head">每種判定代表什麼</h2>
-        <div class="scroll"><table class="ledger"><thead><tr><th>判定</th><th>意思</th><th>你該做什麼</th></tr></thead><tbody>
+        <div class="roll"><div class="scroll"><table class="ledger"><thead><tr><th>判定</th><th>意思</th><th>你該做什麼</th></tr></thead><tbody>
           ${row('已入帳', '實收和應收一致。', '不用處理。')}
           ${row('未入帳', `訂單成立還不到 ${DB.lateDays} 天，錢還沒進來。`, '等就好，下次匯入進帳報表時會自動更新。')}
           ${row('逾期未入帳', `成立超過 ${DB.lateDays} 天，還沒有入帳紀錄。`, '先確認進帳報表的日期範圍夠不夠，再帶著訂單編號問平台客服。')}
@@ -917,21 +1259,21 @@ const VIEWS = {
           ${row('查無訂單', '進帳報表有這筆錢，訂單報表卻沒有這張訂單。', '多半是訂單報表的日期範圍不夠，補匯入更早的訂單報表。')}
           ${row('已確認', '你看過並確認沒問題的訂單。', '不用處理，想重看可以取消確認。')}
           ${row('已取消', '訂單狀態是取消或不成立，而且沒有入帳。', '不用處理，不算進營業額。')}
-        </tbody></table></div></div>
-      <div class="sheet"><h2 class="head">常見問題</h2><dl class="help">
-        <dt>應收是怎麼算的？</dt><dd>訂單金額，減掉你勾選的扣項（手續費、賣家負擔的折扣），再加上你勾選的加項（平台補貼）。勾選是在匯入時的確認畫面裡調整。訂單和進帳報表一起匯入時，確認畫面會用實際入帳金額試算，直接建議最對得上的公式。</dd>
-        <dt>幾乎每張都顯示金額不符怎麼辦？</dt><dd>代表公式少算或多算了某個欄位。點一張訂單看差額，對照報表裡哪一欄剛好是這個數字，重新匯入訂單報表，把那一欄勾進扣項或加項。差額有共同規律時，對帳頁上方會直接提示你差了多少。</dd>
-        <dt>匯入錯檔案了怎麼辦？</dt><dd>匯入完成的訊息旁邊有「復原這次匯入」，設定頁也有。重新整理或關掉頁面之後就不能復原，發現不對請馬上按。</dd>
-        <dt>資料存在哪裡？</dt><dd>只存在這台電腦的這個瀏覽器裡，不會上傳。這個頁面還設了瀏覽器層級的規則，禁止它對外傳送任何資料。清除瀏覽器資料會一起清掉，請定期到「設定」下載備份。換電腦時用備份檔還原。</dd>
-        <dt>我的報表是 CSV，或日期是民國年，可以嗎？</dt><dd>可以。Excel 和 CSV 都能讀，CSV 不管是 UTF-8 還是 Big5 編碼都行，民國年日期會自動換算。</dd>
-        ${general() ? `<dt>銀行存摺沒有單號，怎麼對？</dt><dd>匯入時把收款明細的「單號」選成（無），就會改用金額配對：金額一樣（在容許誤差內）的帳目裡，挑日期最接近的那一筆。存摺裡的提款和轉出不算收款，會自動略過。</dd>
-        <dt>客戶扣了匯費，金額對不上怎麼辦？</dt><dd>用金額配對時，少了匯費的那筆收款會對不到，帳目會變成未入帳，收款會列在「清單上沒有」。點開兩筆對照一下，確認是同一筆就把它們都標為已確認，或到設定把容許誤差調成匯費的金額。</dd>
-        <dt>也能對電商${esc('訂單')}嗎？</dt><dd>可以。到「設定」把這本帳的用途改成電商${esc('訂單')}，或新增一本電商用的帳本。</dd>`
-        : `<dt>可以用在蝦皮以外的平台嗎？</dt><dd>可以。只要訂單報表有訂單編號和金額，進帳報表有訂單編號和入帳金額，匯入時把欄位對應選好就行。</dd>
-        <dt>不是電商，也能對帳嗎？</dt><dd>可以。到「設定」把用途改成一般對帳，就能拿請款單、發票清單對銀行存摺或對方的付款紀錄，沒有單號也能用金額配對。</dd>
-        <dt>毛利是怎麼算的？</dt><dd>應收減掉商品成本。到「商品」頁填每項商品的單位成本就會開始算，不含包材和運費。</dd>`}
-        <dt>我有好幾個賣場怎麼辦？</dt><dd>到「設定」新增賣場。每個賣場的資料各自獨立，從上方的賣場選單切換。</dd>
-      </dl></div>`;
+        </tbody></table></div></div></div>
+      <div class="sheet"><h2 class="head">常見問題</h2><div>
+        <details class="qa" open><summary>應收是怎麼算的？</summary><p>訂單金額，減掉你勾選的扣項（手續費、賣家負擔的折扣），再加上你勾選的加項（平台補貼）。勾選是在匯入時的確認畫面裡調整。訂單和進帳報表一起匯入時，確認畫面會用實際入帳金額試算，直接建議最對得上的公式。</p></details>
+        <details class="qa"><summary>幾乎每張都顯示金額不符怎麼辦？</summary><p>代表公式少算或多算了某個欄位。點一張訂單看差額，對照報表裡哪一欄剛好是這個數字，重新匯入訂單報表，把那一欄勾進扣項或加項。差額有共同規律時，對帳頁上方會直接提示你差了多少。</p></details>
+        <details class="qa"><summary>匯入錯檔案了怎麼辦？</summary><p>匯入完成的訊息旁邊有「復原這次匯入」，設定頁也有。重新整理或關掉頁面之後就不能復原，發現不對請馬上按。</p></details>
+        <details class="qa"><summary>資料存在哪裡？</summary><p>只存在這台電腦的這個瀏覽器裡，不會上傳。這個頁面還設了瀏覽器層級的規則，禁止它對外傳送任何資料。清除瀏覽器資料會一起清掉，請定期到「設定」下載備份。換電腦時用備份檔還原。</p></details>
+        <details class="qa"><summary>我的報表是 CSV，或日期是民國年，可以嗎？</summary><p>可以。Excel 和 CSV 都能讀，CSV 不管是 UTF-8 還是 Big5 編碼都行，民國年日期會自動換算。</p></details>
+        ${general() ? `<details class="qa"><summary>銀行存摺沒有單號，怎麼對？</summary><p>匯入時把收款明細的「單號」選成（無），就會改用金額配對：金額一樣（在容許誤差內）的帳目裡，挑日期最接近的那一筆。存摺裡的提款和轉出不算收款，會自動略過。</p></details>
+        <details class="qa"><summary>客戶扣了匯費，金額對不上怎麼辦？</summary><p>用金額配對時，少了匯費的那筆收款會對不到，帳目會變成未入帳，收款會列在「清單上沒有」。點開兩筆對照一下，確認是同一筆就把它們都標為已確認，或到設定把容許誤差調成匯費的金額。</p></details>
+        <details class="qa"><summary>也能對電商${esc('訂單')}嗎？</summary><p>可以。到「設定」把這本帳的用途改成電商${esc('訂單')}，或新增一本電商用的帳本。</p></details>`
+        : `<details class="qa"><summary>可以用在蝦皮以外的平台嗎？</summary><p>可以。只要訂單報表有訂單編號和金額，進帳報表有訂單編號和入帳金額，匯入時把欄位對應選好就行。</p></details>
+        <details class="qa"><summary>不是電商，也能對帳嗎？</summary><p>可以。到「設定」把用途改成一般對帳，就能拿請款單、發票清單對銀行存摺或對方的付款紀錄，沒有單號也能用金額配對。</p></details>
+        <details class="qa"><summary>毛利是怎麼算的？</summary><p>應收減掉商品成本。到「商品」頁填每項商品的單位成本就會開始算，不含包材和運費。</p></details>`}
+        <details class="qa"><summary>我有好幾個賣場怎麼辦？</summary><p>到「設定」新增賣場。每個賣場的資料各自獨立，從上方的賣場選單切換。</p></details>
+      </div></div>`;
   },
 
   set() {
@@ -1002,16 +1344,18 @@ function openOrder(id) {
   const cost = r.unknown || r.cancelled ? 0 : r.items.reduce((a, [n, q]) => a + (DB.cost[n] || 0) * q, 0);
   d.innerHTML = `
     <div class="row between"><h2>訂單 ${esc(r.id)}</h2><button class="quiet" data-act="closeDrawer">關閉</button></div>
-    <p style="margin:14px 0">${stamp(r.verdict, 'big')}</p>
-    ${why ? `<p>${why}</p>` : ''}
-    ${r.unknown ? '' : `<p class="mute small">${esc(r.date) || '沒有日期'}　${esc(r.status)}</p>
-      ${r.items.length ? `<h3>商品</h3><ul class="plain">${r.items.map(([n, q]) => `<li>${esc(n)}${general() ? '' : ' × ' + q}</li>`).join('')}</ul>` : ''}`}
-    <h3>金額</h3>
+    <div class="receipt">
+      <p>${stamp(r.verdict, 'big')}</p>
+      ${r.unknown ? '' : `<div class="what">${r.items.map(([n, q]) => esc(n) + (general() ? '' : ' × ' + q)).join('、')}</div>
+      <div class="when mute small">${esc(r.date) || '沒有日期'}　${esc(r.status)}</div>`}
+      <span class="sum">${money(r.unknown ? r.got : r.due)}</span>
     <dl>${r.unknown ? '' : `<dt>訂單金額</dt><dd>${money(r.total)}</dd><dt>手續費等扣項</dt><dd>${money(-r.fee)}</dd>${r.plus ? `<dt>平台補貼等加項</dt><dd>${signed(r.plus)}</dd>` : ''}`}
       <div class="total" style="display:contents"><dt>應收</dt><dd>${money(r.due)}</dd></div>
       ${pays.map(p => `<dt>入帳 ${p.date || '（無日期）'}</dt><dd>${money(p.amt)}</dd>`).join('') || '<dt class="mute">還沒有入帳紀錄</dt><dd></dd>'}
       ${r.diff === null ? '' : `<div class="total" style="display:contents"><dt>差額</dt><dd class="${Math.abs(r.diff) > DB.tol ? 'red' : ''}">${signed(r.diff)}</dd></div>`}
       ${cost ? `<dt>商品成本</dt><dd>${money(-cost)}</dd><dt>這張訂單的毛利</dt><dd>${money(r.due - cost)}</dd>` : ''}</dl>
+    </div>
+    ${why ? `<p>${why}</p>` : ''}
     <label class="field">備註<textarea data-note="${esc(id)}" placeholder="例如：已問過客服，是運費補貼">${esc(DB.notes[id] || '')}</textarea></label>
     ${canAck ? `<div class="row actions"><button class="${DB.ack[id] ? 'quiet' : 'primary'}" data-act="ack" data-id="${esc(id)}">${DB.ack[id] ? '取消確認，放回要處理' : '標為已確認'}</button></div>` : ''}`;
   if (!d.open) d.showModal();
@@ -1064,7 +1408,7 @@ function renderStaged() {
       ${st.kind === 'order' ? pickCols('fees', '要從訂單金額扣掉的欄位（手續費、賣家負擔的折扣）') + pickCols('adds', '要加回來的欄位（平台補貼）')
         + '<p class="mute small" style="margin-top:8px">應收 = 訂單金額 − 扣掉的欄位 + 加回的欄位。對不上時，回來這裡調整勾選再匯入一次。</p>' + fitHtml : ''}
       ${st.kind === 'skip' ? '' : !usable(st) ? '<p class="red small">缺少必要欄位（' + (st.use === 'general' ? (st.kind === 'payout' ? '入帳金額' : '金額') : '訂單編號' + (st.kind === 'payout' ? '、入帳金額' : '')) + '），這張表不會匯入。</p>'
-        : (st.use === 'general' && !st.map.id ? `<p class="mute small">${st.kind === 'payout' ? '沒有選單號：會用金額和日期，自動找最接近的帳目配對。' : '沒有選單號：每一列當一筆帳目，用日期和金額當編號。'}</p>` : '') + `<h3>前三筆預覽</h3><div class="scroll"><table class="ledger"><thead>${st.kind === 'order' ? '<tr><th>訂單編號</th><th>日期</th><th>狀態</th><th class="n n1">金額</th><th class="n">扣項</th><th class="n">應收</th><th class="n">商品數</th></tr>' : '<tr><th>訂單編號</th><th>日期</th><th class="n n1">金額</th></tr>'}</thead><tbody>${prev.join('')}</tbody></table></div>`}
+        : (st.use === 'general' && !st.map.id ? `<p class="mute small">${st.kind === 'payout' ? '沒有選單號：會用金額和日期，自動找最接近的帳目配對。' : '沒有選單號：每一列當一筆帳目，用日期和金額當編號。'}</p>` : '') + `<h3>前三筆預覽</h3><div class="roll"><div class="scroll"><table class="ledger"><thead>${st.kind === 'order' ? '<tr><th>訂單編號</th><th>日期</th><th>狀態</th><th class="n n1">金額</th><th class="n">扣項</th><th class="n">應收</th><th class="n">商品數</th></tr>' : '<tr><th>訂單編號</th><th>日期</th><th class="n n1">金額</th></tr>'}</thead><tbody>${prev.join('')}</tbody></table></div></div>`}
     </div>`;
   }).join('');
 }
