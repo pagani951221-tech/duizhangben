@@ -183,7 +183,7 @@ h1 span,h2 span{display:block}
 .priv p{max-width:32em;margin:clamp(28px,3.4vw,56px) 0 0 auto;color:#e3d6cb}
 
 /* ===== 5. 一般對帳 ===== */
-.gen{display:grid;grid-template-columns:5fr 6fr;gap:56px clamp(40px,7vw,130px);align-items:center}
+.gen{display:grid;grid-template-columns:5fr 6fr;gap:56px clamp(40px,7vw,130px);align-items:center;overflow-x:clip} /* 右半張進場前會往右移 60px，不裁掉會把手機版整頁撐寬 */
 .gen p{max-width:28em;margin:1.6em 0 1em}
 .pairs{display:grid;gap:16px}
 .pairs li{display:grid;grid-template-columns:1fr 1fr;position:relative}
